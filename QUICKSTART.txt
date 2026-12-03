@@ -1,4 +1,29 @@
-GALACTIC RACER HOSAS / HOTAS BRIDGE - v2.2.3 OFFICIAL QUICK START
+v2.2.7 BETA — FOUR PLAYER CONTROLLERS, HELP AND WHEEL CENTERING
+================================================================
+- Select Player 1–4 to view and edit that player's devices, five profiles, mappings, curves, and other settings. Each numbered controller button independently starts/stops its virtual Xbox pad. Test Xbox A targets the selected player. Save settings saves all players.
+- Existing settings remain Player 1. Players 2–4 start with unassigned physical devices. Assign separate physical devices as appropriate; devices are not automatically exclusive. Windows assigns XInput slots; game player assignment depends on game support and existing controllers.
+- Hover help selects specific visible controls deterministically; generic tab help is restricted to tab headers. The v2.2.6 scrolling/rendering path remains unchanged.
+- Wheel Haptics offers Manufacturer/native centering or Application spring. Existing configurations retain application spring; new configurations default to native. Haptics remain opt-in. Native mode skips the application spring and leaves the driver autocenter property alone; exclusive DirectInput access may still interfere with manufacturer utilities. Trueforce requires Application spring mode in this beta.
+- One active player may own wheel haptics at a time. Keyboard output is Player 1 only; OpenTrack shares one UDP pose stream across enabled players, with separate mappings/recenter. Stop all controllers before refreshing physical devices.
+- Windows x64 cross-built; native Windows, game multiplayer and wheel hardware tests remain pending. See RELEASE_NOTES_v2.2.7-beta.txt and VALIDATION_v2.2.7-beta.txt.
+
+FOUR-PLAYER QUICK START
+1. Choose Player 1, configure devices, then start controller 1.
+2. Choose Player 2 and configure its physical devices. Start controller 2.
+3. Repeat for Players 3 and 4 if needed. Selecting a player only changes the editor.
+4. Use Test Xbox A with the chosen player's controller running; Save settings saves all four players. Stop each controller independently with its numbered button.
+5. The game must support multiple controllers for separate players. Start in numerical order for the simplest XInput slot allocation; other physical gamepads may occupy slots.
+
+NEW IN v2.2.6 BETA
+------------------
+OpenTrack yaw/pitch thresholds now accept 0-360 processed input units. For instance, yaw 100 keeps head-camera input neutral between -100 and +100; above that, steering intensity grows and is full at +/-115 with 100% sensitivity. Click Save settings to apply. The OpenTrack tab now shows live output intensity. Mappings scrolling is restored to the v2.2.4 implementation after native display issues with v2.2.5; some earlier flicker may remain.
+
+FEATURES RETAINED FROM v2.2.4:
+1. Mapping a second physical button to any Xbox output: open the Mappings tab, scroll downward if needed, then use the second Learn/Clear row. Both inputs trigger the same output; each remains independent in the saved profile.
+2. OpenTrack: choose Tobii, phone UDP, webcam NeuralNet or a compatible TrackIR bridge under Input in OpenTrack itself. Set Output to "UDP over network" and send to 127.0.0.1 port 4243. In our OpenTrack tab choose your source, enable head tracking and configure yaw/pitch maps and angle thresholds. Move your head to confirm live readings; click Recenter now or learn a physical Recenter button. Returning to neutral STOPS camera rotation, but will not necessarily return the game's camera to its forward direction.
+3. Wheel Haptics: OFF by default. In Driving Wheel mode open Wheel Haptics, set low strengths, then opt in. Forces may physically move the wheel. Trueforce is experimental; close conflicting wheel utilities. Test on real hardware before relying on it in a race.
+
+GALACTIC RACER HOSAS / HOTAS BRIDGE - v2.2.7 BETA QUICK START
 ======================================================
 Windows x64. This release supports FIVE control modes. Select ONE mode at a time;
 switching modes preserves the other mode's assignments and axis tuning.
@@ -13,7 +38,7 @@ INSTALL / FIRST RUN
    https://github.com/nefarius/ViGEmBus/releases/tag/v1.22.0
 4. Open the app, select Input API (Auto recommended), select Control Mode,
    assign your physical devices and axes, and observe Live Input Monitor.
-5. Click "Initiate Xbox Controller". In Galactic Racer, use the Default
+5. Click "Initiate Xbox Controller 1" for Player 1. In Galactic Racer, use the Default
    controller scheme. Click "Save settings" to save manually, if desired.
 
 CONTROL MODES

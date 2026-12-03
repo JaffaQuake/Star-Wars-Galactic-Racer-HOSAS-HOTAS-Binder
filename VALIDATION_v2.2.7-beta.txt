@@ -1,0 +1,64 @@
+GALACTICRACERHOSAS v2.2.7 BETA — WINDOWS x64 VALIDATION
+======================================================
+Baseline: user-supplied v2.2.6 beta Windows package and matching Source.
+Go compiler: Go 1.23.2 Linux/amd64 (see build environment below).
+
+PASS  go test ./... (portable unit and source regression tests)
+PASS  go test -race ./... (portable tests only)
+PASS  go vet ./... (Linux host)
+PASS  Windows amd64 test binary cross-compilation (not executed)
+PASS  Windows amd64 app and WinMM helper cross-builds
+PASS  Windows x64 PE32+ executable inspection
+PASS  Scroll rollback regression guard retained and passed
+PASS  Added portable tests for hover priority, XInput slot fallback,
+      centering policy and source wiring. Windows player/profile isolation,
+      migration and rumble routing tests compiled but were not run.
+
+WINDOWS-SPECIFIC VET: NOT CLEAN
+Seven inherited unsafe.Pointer diagnostics remain (see exact log below).
+No native Windows executable or installer execution was performed.
+
+NATIVE ACCEPTANCE CHECKLIST (PENDING)
+- Install/upgrade, confirm existing Player 1 profiles preserved; assign separate
+  inputs to players 2–4, save, restart, verify all player profiles.
+- Initiate players 1–4 in order, verify each in Windows game controller tools;
+  select another player without interrupting output; Test Xbox A targets only
+  selected active player; stop/restart a controller without disturbing others.
+- Confirm real game support and player ordering; physical gamepads consume slots.
+- Test profile cycling, Walking Mode, dual bindings, mapping Learn/Clear,
+  live monitor, input APIs and original scrolling at 100/125/150% DPI.
+- Confirm toolbar fits, no clipped controls, and stable hover help on specific
+  controls, actual tab headers and blank space; scrolling flicker may remain.
+- Verify OpenTrack shared pose, per-player recenter and loss-of-stream behavior.
+- On actual wheels, with low force, verify native centering with game/audio
+  rumble, application spring, mode switches, release, driver restoration,
+  partial initialization errors, and Trueforce in application spring mode.
+  Exclusive DirectInput access may interfere with G HUB. No physical safety or
+  native driver compatibility certification is implied by cross-compilation.
+- Verify only one player owns wheel haptics; keyboard output is Player 1 only;
+  refresh physical devices with all virtual controllers stopped.
+
+BUILD LOG
+ok  	galacticracerhosas	0.172s
+ok  	galacticracerhosas	2.049s
+ALL_REQUIRED_CHECKS_PASSED
+
+WINDOWS VET LOG
+# galacticracerhosas
+# [galacticracerhosas]
+./audio_rumble_windows.go:80:20: possible misuse of unsafe.Pointer
+./audio_rumble_windows.go:82:17: possible misuse of unsafe.Pointer
+./audio_rumble_windows.go:85:16: possible misuse of unsafe.Pointer
+./main.go:1020:31: possible misuse of unsafe.Pointer
+./main.go:1058:22: possible misuse of unsafe.Pointer
+./main.go:1062:21: possible misuse of unsafe.Pointer
+./main.go:4442:30: possible misuse of unsafe.Pointer
+
+BUILD ENVIRONMENT
+go version go1.23.2 linux/amd64
+GalacticRacerHOSAS.exe:       PE32+ executable for MS Windows 6.01 (GUI), x86-64, 15 sections
+GalacticRacerWinMMHelper.exe: PE32+ executable for MS Windows 6.01 (GUI), x86-64, 15 sections
+
+EXECUTABLE SHA256
+261eab5b0dedb7754ae78165bbf7fa839ed1bd1430d7ed70bca7e77c0d648b98  GalacticRacerHOSAS.exe
+9ecf0f28626ad8b641d2819ca78148fc6749db001b84c7ec7cceb0da0d0d7d0e  GalacticRacerWinMMHelper.exe

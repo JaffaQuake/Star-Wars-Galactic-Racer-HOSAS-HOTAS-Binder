@@ -1,3 +1,20 @@
+v2.2.7 BETA — FOUR PLAYER CONTROLLERS, HELP AND WHEEL CENTERING
+================================================================
+- Select Player 1–4 to view and edit that player's devices, five profiles, mappings, curves, and other settings. Each numbered controller button independently starts/stops its virtual Xbox pad. Test Xbox A targets the selected player. Save settings saves all players.
+- Existing settings remain Player 1. Players 2–4 start with unassigned physical devices. Assign separate physical devices as appropriate; devices are not automatically exclusive. Windows assigns XInput slots; game player assignment depends on game support and existing controllers.
+- Hover help selects specific visible controls deterministically; generic tab help is restricted to tab headers. The v2.2.6 scrolling/rendering path remains unchanged.
+- Wheel Haptics offers Manufacturer/native centering or Application spring. Existing configurations retain application spring; new configurations default to native. Haptics remain opt-in. Native mode skips the application spring and leaves the driver autocenter property alone; exclusive DirectInput access may still interfere with manufacturer utilities. Trueforce requires Application spring mode in this beta.
+- One active player may own wheel haptics at a time. Keyboard output is Player 1 only; OpenTrack shares one UDP pose stream across enabled players, with separate mappings/recenter. Stop all controllers before refreshing physical devices.
+- Windows x64 cross-built; native Windows, game multiplayer and wheel hardware tests remain pending. See RELEASE_NOTES_v2.2.7-beta.txt and VALIDATION_v2.2.7-beta.txt.
+
+v2.2.6 BETA — RESTORED v2.2.4 SCROLLING / OPENTRACK RANGE RETAINED
+=================================================================
+- Reverts ALL v2.2.5 Win32 scrolling and repaint changes due to native Windows reports of partially missing Mappings controls and live input monitor elements.
+- Restores v2.2.4 rendering logic exactly for window clipping, Mappings and main scrolling, control visibility and dropdown behavior; this means preexisting v2.2.4 flicker may return.
+- Keeps v2.2.5 OpenTrack threshold range (0-360 processed units), live output strength display, and additional tooltips.
+- Preserves dual Learn/Clear mappings, dedicated Mappings scrollbar, wheel haptics, five control modes, profiles and settings.
+- See RELEASE_NOTES_v2.2.6-beta.txt and VALIDATION_v2.2.6-beta.txt.
+
 v2.2.3 OFFICIAL — RUDDER PEDALS MODE DROPDOWN LAYOUT FIX
 =========================================================
 - The Rudder Pedals Mode dropdown is moved left slightly, leaving a clear

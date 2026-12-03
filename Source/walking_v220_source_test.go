@@ -14,13 +14,13 @@ func TestWalkingModeUIAndLifecycleSource(t *testing.T) {
 	}
 	s := string(b)
 	for _, required := range []string{
-		`Bridge v2.2.3`,
+		`Bridge v2.2.7 Beta`,
 		`a.createCheck("Walking Mode: OFF"`,
 		`a.createLabel("Walking Toggle Button"`,
 		`idWalkingLearn && notify == BN_CLICKED`,
 		`a.startLearn("WALKMODE", "Walking Mode toggle")`,
 		`a.clearBinding("WALKMODE", "Walking Mode toggle")`,
-		`samePhysicalBinding(b, walkingBind)`,
+		`mappingBindingPressed(c, bo.Key`,
 		`walkingButtonWasPressed = buttonPressed`,
 		`a.walkingActive.Store(false)`,
 		`walkOutput = calculateWalkingOutput(controlMode, in)`,

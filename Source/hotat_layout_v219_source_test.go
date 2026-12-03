@@ -25,8 +25,8 @@ func TestV219HOTATBrakeRowAndVisibility(t *testing.T) {
 		`a.setGroupVisible(a.hotatBrakeDigitalGroup, isHOTAT && hotatMode == "Digital at Idle")`,
 		`a.setGroupVisible(a.hotatBrakeAnalogGroup, isHOTAT && hotatMode == "Analog Brake Zone")`,
 		`a.createLabel("Additional Analogue Inputs", 20, 178, 220, 22)`,
-		`a.createCombo(925, 105, 185, 160, idControlMode)`,
-		`a.createCombo(925, 137, 185, 140, idInputBackend)`,
+		`a.createCombo(925, 139, 185, 160, idControlMode)`,
+		`a.createCombo(925, 171, 185, 140, idInputBackend)`,
 	}
 	for _, want := range requirements {
 		if !strings.Contains(s, want) {

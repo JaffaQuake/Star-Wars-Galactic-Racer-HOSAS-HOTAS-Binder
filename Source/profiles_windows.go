@@ -83,8 +83,17 @@ func readProfileCollection(data []byte) (profileCollection, error) {
 	for i, slot := range p.Slots {
 		if slot != nil {
 			copied := cloneProfileConfig(*slot)
+			normalizeCentering(&copied)
 			if copied.Bindings == nil {
 				copied.Bindings = make(map[string]binding)
+			}
+			if copied.OpenTrackSource == "" {
+				copied.OpenTrackSource = "Tobii"
+				copied.OpenTrackYawThreshold = 10
+				copied.OpenTrackPitchThreshold = 10
+				copied.OpenTrackSensitivity = 100
+				copied.OpenTrackYawMap = "Camera X"
+				copied.OpenTrackPitchMap = "Camera Y"
 			}
 			initAxisProfiles(&copied)
 			p.Slots[i] = &copied
@@ -95,7 +104,7 @@ func readProfileCollection(data []byte) (profileCollection, error) {
 
 func (a *appState) loadProfiles() error {
 	p := defaultProfileCollection(a.cfg)
-	data, err := os.ReadFile(profilesFilePath())
+	data, err := os.ReadFile(a.playerProfilesPath())
 	if err != nil {
 		if os.IsNotExist(err) {
 			a.profiles = p
@@ -136,7 +145,7 @@ func (a *appState) persistProfiles(active config) error {
 	if err != nil {
 		return err
 	}
-	path := profilesFilePath()
+	path := a.playerProfilesPath()
 	tmp := path + ".tmp"
 	if err = os.WriteFile(tmp, contents, 0644); err != nil {
 		return err
@@ -173,32 +182,42 @@ func (a *appState) refreshProfileButtons() {
 // Xbox target is NOT removed, so the game keeps the same XInput connection.
 func (a *appState) switchProfile(number int) {
 	if number < 1 || number > profileCount || number == a.activeProfileNumber() {
-		a.refreshProfileButtons()
+		if a == app {
+			a.refreshProfileButtons()
+		}
 		return
 	}
-	if a.mappingStarting.Load() {
-		a.refreshProfileButtons()
-		a.postStatus("Wait until Xbox controller initialization completes before changing profiles.")
+	if a.mappingStarting.Load() || a.captureBusy.Load() {
+		if a == app {
+			a.refreshProfileButtons()
+		}
+		a.postStatus("Wait until controller initialization or input capture completes before changing profiles.")
 		return
 	}
 	if a.profileSaveDisabled {
-		a.refreshProfileButtons()
+		if a == app {
+			a.refreshProfileButtons()
+		}
 		a.postStatus("Profile switching is unavailable until the invalid profiles file is recovered.")
 		return
 	}
 	wasActive := a.mappingActive.Load() && a.xboxReady.Load()
 	// Prevent another tick from outputting a stale report after we send neutral.
 	a.mappingActive.Store(false)
+	// Shut down force output before restarting DirectInput or swapping wheels.
 	a.profileSwitchMu.Lock()
+	a.releasePlayerHaptics()
 	defer a.profileSwitchMu.Unlock()
 	if wasActive {
 		_ = a.xbox.Update(xusbReport{})
 	}
 	a.releaseAllKeyboardOutputs()
 	a.walkingActive.Store(false)
-	a.flushTuningWhenDue(true)
-	a.syncConfigFromUI()
-	saveConfig() // Snapshot old slot and its current bindings/calibration.
+	if a == app {
+		a.flushTuningWhenDue(true)
+		a.syncConfigFromUI()
+	}
+	a.savePlayerConfig() // Snapshot old slot and its current bindings/calibration.
 
 	a.cfgMu.RLock()
 	current := cloneProfileConfig(a.cfg)
@@ -220,28 +239,34 @@ func (a *appState) switchProfile(number int) {
 	a.cfgMu.Lock()
 	a.cfg = next
 	a.cfgMu.Unlock()
-	a.applyingProfile = true
 	if normalizeInputBackend(next.InputBackend) == "WinMM" {
 		a.devicesMu.Lock()
 		a.devices = enumerateDevices()
 		a.devicesMu.Unlock()
-	} else {
-		_ = a.di.Restart(a.hwnd)
 	}
-	a.populateCombos()
-	a.applyConfigToUI()
-	a.updateBindingLabels()
-	if a.tuning != nil {
-		a.tuning.draft = cloneAxisProfiles(next.Tuning)
-		a.tuning.entries = nil // Force reloading slider values even for the same mode.
+	if a == app {
+		a.applyingProfile = true
+		if a.tuning != nil {
+			a.tuning.draft = cloneAxisProfiles(next.Tuning)
+			a.tuning.entries = nil
+		}
+		a.populateCombos()
+		a.applyConfigToUI()
+		a.updateBindingLabels()
+		if a.tuning != nil {
+			a.tuning.draft = cloneAxisProfiles(next.Tuning)
+			a.tuning.entries = nil // Force reloading slider values even for the same mode.
+		}
+		a.applyingProfile = false
+		a.updateContextVisibility()
+		a.refreshProfileButtons()
 	}
-	a.applyingProfile = false
-	a.updateContextVisibility()
-	a.refreshProfileButtons()
-	saveConfig() // Persist chosen active profile for the next application launch.
+	a.savePlayerConfig() // Persist chosen active profile for the next application launch.
 	if wasActive {
 		a.mappingActive.Store(true)
-		a.refreshXboxUI()
+		if a == app {
+			a.refreshXboxUI()
+		}
 	}
 	if firstUse {
 		a.postStatus(fmt.Sprintf("Profile %d created from the previous profile. Changes now save to this slot independently.", number))

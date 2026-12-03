@@ -1,0 +1,2 @@
+261eab5b0dedb7754ae78165bbf7fa839ed1bd1430d7ed70bca7e77c0d648b98  GalacticRacerHOSAS.exe
+9ecf0f28626ad8b641d2819ca78148fc6749db001b84c7ec7cceb0da0d0d7d0e  GalacticRacerWinMMHelper.exe

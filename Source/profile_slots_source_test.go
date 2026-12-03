@@ -18,13 +18,13 @@ func TestFiveProfileSlotsUIAndPersistenceSource(t *testing.T) {
 	s := string(ui)
 	p := string(core)
 	for _, required := range []string{
-		`a.createLabel("Profiles", 830, 52, 90, 22)`,
-		`925+i*38, 45, 33, 27, idProfileFirst+i`,
-		`a.createCombo(925, 105, 185, 160, idControlMode)`,
-		`a.createCombo(925, 137, 185, 140, idInputBackend)`,
+		`a.createLabel("Profiles", 830, 86, 90, 22)`,
+		`925+i*38, 79, 33, 27, idProfileFirst+i`,
+		`a.createCombo(925, 139, 185, 160, idControlMode)`,
+		`a.createCombo(925, 171, 185, 140, idInputBackend)`,
 		`a.switchProfile(id - idProfileFirst + 1)`,
 		`a.refreshProfileButtons()`,
-		`app.persistProfiles(c)`,
+		`a.persistProfiles(c)`,
 	} {
 		if !strings.Contains(s, required) {
 			t.Errorf("profile UI/source integration missing: %s", required)

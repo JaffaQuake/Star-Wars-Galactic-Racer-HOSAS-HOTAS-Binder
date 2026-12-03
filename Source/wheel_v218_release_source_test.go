@@ -30,7 +30,7 @@ func TestV218DrivingWheelHandBrakeLabelVisibilitySource(t *testing.T) {
 	if strings.Contains(s, "Driving Wheel (EXPERIMENTAL)") {
 		t.Fatal("experimental branding has returned to current UI")
 	}
-	if !strings.Contains(s, `"Driving Wheel"`) || !strings.Contains(s, "Bridge v2.2.3") {
+	if !strings.Contains(s, `"Driving Wheel"`) || !strings.Contains(s, "Bridge v2.2.7 Beta") {
 		t.Fatal("current Driving Wheel name or release version is missing")
 	}
 }

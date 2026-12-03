@@ -33,7 +33,7 @@ import (
 var embeddedAppIcon []byte
 
 const (
-	appTitle = "Galactic Racer HOSAS / HOTAS Bridge v2.2.3 — by JaffaQuake and Mars"
+	appTitle = "Galactic Racer HOSAS / HOTAS Bridge v2.2.7 Beta — by JaffaQuake and Mars"
 
 	WS_OVERLAPPED  = 0x00000000
 	WS_CAPTION     = 0x00C00000
@@ -297,14 +297,18 @@ const (
 	idSocialLinks
 	idMonitorDuringGameplay
 	idMappedThumbstick
-	idMappingsTab    = 1720
-	idCalibrationTab = 1721
-	idRightPanelTabs = 1722
-	idWalkingToggle  = 1890
-	idWalkingLearn   = 1891
-	idWalkingClear   = 1892
-	idWalkingLabel   = 1893
-	idLearnBase      = 1200
+	idMappingsTab     = 1720
+	idCalibrationTab  = 1721
+	idRightPanelTabs  = 1722
+	idWalkingToggle   = 1890
+	idWalkingLearn    = 1891
+	idWalkingClear    = 1892
+	idWalkingLabel    = 1893
+	idLearnBase       = 1200
+	idSecondLearnBase = 2100
+	idSecondClearBase = 2200
+	idSecondLabelBase = 2300
+	idMappingScroll   = 2400
 )
 
 const (
@@ -328,6 +332,29 @@ const (
 	idWheelHandbrakeButton
 	idWheelHandbrakeLearn
 	idWheelHandbrakeDetect
+	idWheelCenteringStrength
+	idWheelRumbleStrength
+	idWheelAudioStrength
+	idWheelTrueforce
+	idWheelHapticsEnabled
+)
+const (
+	idHeadEnabled = 2500 + iota
+	idHeadSource
+	idHeadYawThreshold
+	idHeadPitchThreshold
+	idHeadSensitivity
+	idHeadYawMap
+	idHeadPitchMap
+	idHeadYawInvert
+	idHeadPitchInvert
+	idHeadRecenter
+	idHeadRecenterLearn
+	idHeadRecenterClear
+	idHeadRecenterLabel
+	idHeadStatus
+	idHeadAngles
+	idHeadOutput
 )
 
 const (
@@ -336,6 +363,11 @@ const (
 	idCycleLearn          = 1970
 	idCycleClear          = 1971
 	idCycleLabel          = 1972
+	idPlayerSelect        = 1980
+	idController2         = 1981
+	idController3         = 1982
+	idController4         = 1983
+	idCenteringSource     = 1984
 )
 
 const (
@@ -641,81 +673,96 @@ func drivingPedals(accel, brake float64) (byte, byte) {
 }
 
 type config struct {
-	DrivingWheel           drivingWheelConfig         `json:"driving_wheel"`
-	InputBackend           string                     `json:"input_backend"`
-	ControlMode            string                     `json:"control_mode"`
-	HotasThrottleID        int                        `json:"hotas_throttle_id"`
-	HotasThrottleDIGUID    string                     `json:"hotas_throttle_di_guid"`
-	HotasThrottleAxis      int                        `json:"hotas_throttle_axis"`
-	HotasThrottleInvert    bool                       `json:"hotas_throttle_invert"`
-	HotasBrakeBehavior     string                     `json:"hotas_brake_behavior"`
-	HotasBrakeThreshold    int                        `json:"hotas_brake_threshold"`
-	HotasBrakeZone         int                        `json:"hotas_brake_zone"`
-	HotatBrakeBehavior     string                     `json:"hotat_brake_behavior"`
-	HotatBrakeThreshold    int                        `json:"hotat_brake_threshold"`
-	HotatBrakeZone         int                        `json:"hotat_brake_zone"`
-	HotasStickID           int                        `json:"hotas_stick_id"`
-	HotasStickDIGUID       string                     `json:"hotas_stick_di_guid"`
-	HotasStickXAxis        int                        `json:"hotas_stick_x_axis"`
-	HotasStickYAxis        int                        `json:"hotas_stick_y_axis"`
-	HotasStickInvertX      bool                       `json:"hotas_stick_invert_x"`
-	HotasStickInvertY      bool                       `json:"hotas_stick_invert_y"`
-	LeftID                 int                        `json:"left_id"`
-	LeftDIGUID             string                     `json:"left_di_guid"`
-	RightID                int                        `json:"right_id"`
-	RightDIGUID            string                     `json:"right_di_guid"`
-	PedalID                int                        `json:"pedal_id"`
-	PedalDIGUID            string                     `json:"pedal_di_guid"`
-	TwistLeft              auxiliaryAxisConfig        `json:"twist_left"`
-	TwistRight             auxiliaryAxisConfig        `json:"twist_right"`
-	LeftAxis               int                        `json:"left_axis"`
-	RightAxis              int                        `json:"right_axis"`
-	PedalAxis              int                        `json:"pedal_axis"`
-	LeftInvert             bool                       `json:"left_invert"`
-	RightInvert            bool                       `json:"right_invert"`
-	LeftThrottleMode       bool                       `json:"left_throttle_mode"`
-	RightThrottleMode      bool                       `json:"right_throttle_mode"`
-	PedalInvert            bool                       `json:"pedal_invert"`
-	PedalMode              string                     `json:"pedal_mode"`
-	Deadzone               int                        `json:"deadzone"`
-	Tuning                 map[string]axisTuneProfile `json:"axis_tuning,omitempty"`
-	Bindings               map[string]binding         `json:"bindings"`
-	PreserveThrust         bool                       `json:"preserve_thrust"`
-	PreserveThrustV2       bool                       `json:"preserve_thrust_v2_initialized,omitempty"`
-	PedalSteerStrength     int                        `json:"pedal_steer_strength"`
-	CameraSensitivity      int                        `json:"camera_sensitivity"`
-	CameraDeadzone         int                        `json:"camera_deadzone"`
-	PedalLeftKey           int                        `json:"pedal_left_key"`
-	PedalRightKey          int                        `json:"pedal_right_key"`
-	PedalKeyThreshold      int                        `json:"pedal_key_threshold"`
-	ThumbWASDEnabled       bool                       `json:"thumb_wasd_enabled"`
-	ThumbWASDDeviceID      int                        `json:"thumb_wasd_device_id"`
-	ThumbWASDSideAxis      int                        `json:"thumb_wasd_side_axis"`
-	ThumbWASDForwardAxis   int                        `json:"thumb_wasd_forward_axis"`
-	ThumbWASDInvertSide    bool                       `json:"thumb_wasd_invert_side"`
-	ThumbWASDInvertForward bool                       `json:"thumb_wasd_invert_forward"`
-	ThumbWASDThreshold     int                        `json:"thumb_wasd_threshold"`
-	ThumbWASDUseRawHID     bool                       `json:"thumb_wasd_use_raw_hid"`
-	ThumbHIDSidePath       string                     `json:"thumb_hid_side_path"`
-	ThumbHIDForwardPath    string                     `json:"thumb_hid_forward_path"`
-	ThumbHIDSideUsage      int                        `json:"thumb_hid_side_usage"`
-	ThumbHIDForwardUsage   int                        `json:"thumb_hid_forward_usage"`
-	ThumbHIDSideCenter     int32                      `json:"thumb_hid_side_center"`
-	ThumbHIDForwardCenter  int32                      `json:"thumb_hid_forward_center"`
-	ThumbHIDSideSpan       int32                      `json:"thumb_hid_side_span"`
-	ThumbHIDForwardSpan    int32                      `json:"thumb_hid_forward_span"`
-	OnFootMode             string                     `json:"on_foot_mode"` // retained for old configuration files; inactive since v2.2
-	ThumbDISideGUID        string                     `json:"thumb_di_side_guid"`
-	ThumbDIForwardGUID     string                     `json:"thumb_di_forward_guid"`
-	ThumbDIDeviceName      string                     `json:"thumb_di_device_name"`
-	ThumbDISideAxis        int                        `json:"thumb_di_side_axis"`
-	ThumbDIForwardAxis     int                        `json:"thumb_di_forward_axis"`
-	ThumbDISideCenter      int32                      `json:"thumb_di_side_center"`
-	ThumbDIForwardCenter   int32                      `json:"thumb_di_forward_center"`
-	ThumbDISideSpan        int32                      `json:"thumb_di_side_span"`
-	ThumbDIForwardSpan     int32                      `json:"thumb_di_forward_span"`
-	PollingHz              int                        `json:"polling_hz"`
-	MonitorDuringGameplay  bool                       `json:"monitor_during_gameplay"`
+	DrivingWheel            drivingWheelConfig         `json:"driving_wheel"`
+	InputBackend            string                     `json:"input_backend"`
+	ControlMode             string                     `json:"control_mode"`
+	HotasThrottleID         int                        `json:"hotas_throttle_id"`
+	HotasThrottleDIGUID     string                     `json:"hotas_throttle_di_guid"`
+	HotasThrottleAxis       int                        `json:"hotas_throttle_axis"`
+	HotasThrottleInvert     bool                       `json:"hotas_throttle_invert"`
+	HotasBrakeBehavior      string                     `json:"hotas_brake_behavior"`
+	HotasBrakeThreshold     int                        `json:"hotas_brake_threshold"`
+	HotasBrakeZone          int                        `json:"hotas_brake_zone"`
+	HotatBrakeBehavior      string                     `json:"hotat_brake_behavior"`
+	HotatBrakeThreshold     int                        `json:"hotat_brake_threshold"`
+	HotatBrakeZone          int                        `json:"hotat_brake_zone"`
+	HotasStickID            int                        `json:"hotas_stick_id"`
+	HotasStickDIGUID        string                     `json:"hotas_stick_di_guid"`
+	HotasStickXAxis         int                        `json:"hotas_stick_x_axis"`
+	HotasStickYAxis         int                        `json:"hotas_stick_y_axis"`
+	HotasStickInvertX       bool                       `json:"hotas_stick_invert_x"`
+	HotasStickInvertY       bool                       `json:"hotas_stick_invert_y"`
+	LeftID                  int                        `json:"left_id"`
+	LeftDIGUID              string                     `json:"left_di_guid"`
+	RightID                 int                        `json:"right_id"`
+	RightDIGUID             string                     `json:"right_di_guid"`
+	PedalID                 int                        `json:"pedal_id"`
+	PedalDIGUID             string                     `json:"pedal_di_guid"`
+	TwistLeft               auxiliaryAxisConfig        `json:"twist_left"`
+	TwistRight              auxiliaryAxisConfig        `json:"twist_right"`
+	LeftAxis                int                        `json:"left_axis"`
+	RightAxis               int                        `json:"right_axis"`
+	PedalAxis               int                        `json:"pedal_axis"`
+	LeftInvert              bool                       `json:"left_invert"`
+	RightInvert             bool                       `json:"right_invert"`
+	LeftThrottleMode        bool                       `json:"left_throttle_mode"`
+	RightThrottleMode       bool                       `json:"right_throttle_mode"`
+	PedalInvert             bool                       `json:"pedal_invert"`
+	PedalMode               string                     `json:"pedal_mode"`
+	Deadzone                int                        `json:"deadzone"`
+	Tuning                  map[string]axisTuneProfile `json:"axis_tuning,omitempty"`
+	Bindings                map[string]binding         `json:"bindings"`
+	PreserveThrust          bool                       `json:"preserve_thrust"`
+	PreserveThrustV2        bool                       `json:"preserve_thrust_v2_initialized,omitempty"`
+	PedalSteerStrength      int                        `json:"pedal_steer_strength"`
+	CameraSensitivity       int                        `json:"camera_sensitivity"`
+	CameraDeadzone          int                        `json:"camera_deadzone"`
+	PedalLeftKey            int                        `json:"pedal_left_key"`
+	PedalRightKey           int                        `json:"pedal_right_key"`
+	PedalKeyThreshold       int                        `json:"pedal_key_threshold"`
+	ThumbWASDEnabled        bool                       `json:"thumb_wasd_enabled"`
+	ThumbWASDDeviceID       int                        `json:"thumb_wasd_device_id"`
+	ThumbWASDSideAxis       int                        `json:"thumb_wasd_side_axis"`
+	ThumbWASDForwardAxis    int                        `json:"thumb_wasd_forward_axis"`
+	ThumbWASDInvertSide     bool                       `json:"thumb_wasd_invert_side"`
+	ThumbWASDInvertForward  bool                       `json:"thumb_wasd_invert_forward"`
+	ThumbWASDThreshold      int                        `json:"thumb_wasd_threshold"`
+	ThumbWASDUseRawHID      bool                       `json:"thumb_wasd_use_raw_hid"`
+	ThumbHIDSidePath        string                     `json:"thumb_hid_side_path"`
+	ThumbHIDForwardPath     string                     `json:"thumb_hid_forward_path"`
+	ThumbHIDSideUsage       int                        `json:"thumb_hid_side_usage"`
+	ThumbHIDForwardUsage    int                        `json:"thumb_hid_forward_usage"`
+	ThumbHIDSideCenter      int32                      `json:"thumb_hid_side_center"`
+	ThumbHIDForwardCenter   int32                      `json:"thumb_hid_forward_center"`
+	ThumbHIDSideSpan        int32                      `json:"thumb_hid_side_span"`
+	ThumbHIDForwardSpan     int32                      `json:"thumb_hid_forward_span"`
+	OnFootMode              string                     `json:"on_foot_mode"` // retained for old configuration files; inactive since v2.2
+	ThumbDISideGUID         string                     `json:"thumb_di_side_guid"`
+	ThumbDIForwardGUID      string                     `json:"thumb_di_forward_guid"`
+	ThumbDIDeviceName       string                     `json:"thumb_di_device_name"`
+	ThumbDISideAxis         int                        `json:"thumb_di_side_axis"`
+	ThumbDIForwardAxis      int                        `json:"thumb_di_forward_axis"`
+	ThumbDISideCenter       int32                      `json:"thumb_di_side_center"`
+	ThumbDIForwardCenter    int32                      `json:"thumb_di_forward_center"`
+	ThumbDISideSpan         int32                      `json:"thumb_di_side_span"`
+	ThumbDIForwardSpan      int32                      `json:"thumb_di_forward_span"`
+	PollingHz               int                        `json:"polling_hz"`
+	WheelRumbleStrength     int                        `json:"wheel_rumble_strength"` // 0 = default, <0 = off
+	WheelCenteringSource    string                     `json:"wheel_centering_source,omitempty"`
+	WheelCenteringStrength  int                        `json:"wheel_centering_strength"` // 0 = default, <0 = off
+	WheelAudioStrength      int                        `json:"wheel_audio_strength"`     // 0 = default, <0 = off
+	WheelTrueforce          bool                       `json:"wheel_trueforce"`
+	WheelHapticsEnabled     bool                       `json:"wheel_haptics_enabled"` // explicitly opt in before any force
+	OpenTrackEnabled        bool                       `json:"opentrack_enabled"`
+	OpenTrackSource         string                     `json:"opentrack_source"`
+	OpenTrackYawThreshold   int                        `json:"opentrack_yaw_threshold"`
+	OpenTrackPitchThreshold int                        `json:"opentrack_pitch_threshold"`
+	OpenTrackSensitivity    int                        `json:"opentrack_sensitivity"`
+	OpenTrackYawMap         string                     `json:"opentrack_yaw_map"`
+	OpenTrackPitchMap       string                     `json:"opentrack_pitch_map"`
+	OpenTrackYawInvert      bool                       `json:"opentrack_yaw_invert"`
+	OpenTrackPitchInvert    bool                       `json:"opentrack_pitch_invert"`
+	MonitorDuringGameplay   bool                       `json:"monitor_during_gameplay"`
 }
 
 type xusbReport struct {
@@ -961,6 +1008,7 @@ type directInputManager struct {
 	di      uintptr
 	devices []*diDevice
 	hwnd    uintptr
+	ffb     wheelFFB
 }
 
 var diEnumMu sync.Mutex
@@ -1130,6 +1178,7 @@ func (m *directInputManager) Stop() {
 }
 
 func (m *directInputManager) stopLocked() {
+	m.releaseWheelFFBLocked()
 	for _, d := range m.devices {
 		if d.Ptr != 0 {
 			comCall(d.Ptr, 8) // Unacquire
@@ -1439,53 +1488,33 @@ func (a *appState) refreshHotasDirectInputMonitor() {
 }
 
 type xboxBridge struct {
+	player                                                         int
+	rumbleLarge, rumbleSmall                                       atomic.Uint32
+	throttleAt                                                     atomic.Int64
 	mu                                                             sync.Mutex
 	dll                                                            *syscall.DLL
 	alloc, free, connect, disconnect                               *syscall.Proc
 	targetAlloc, targetFree, targetAdd, targetRemove, targetUpdate *syscall.Proc
+	notifyUnregister                                               *syscall.Proc
+	getUserIndex                                                   *syscall.Proc
 	client                                                         uintptr
 	target                                                         uintptr
 	ready                                                          bool
 }
 
-type appState struct {
-	hwnd                uintptr
-	font                uintptr
-	headerFont          uintptr
-	actionFont          uintptr
-	testFont            uintptr
-	cfgMu               sync.RWMutex
-	cfg                 config
-	profileSwitchMu     sync.RWMutex // serializes poll output and in-place profile swapping
-	profilesMu          sync.Mutex
-	profiles            profileCollection
-	profileSaveDisabled bool
-	applyingProfile     bool
-	devicesMu           sync.RWMutex
-	devices             []deviceInfo
-
-	controls         map[int]uintptr
-	deviceComboIDs   map[int][]int
-	deviceComboGUIDs map[int][]string
-	axisNames        []string
-
+type playerUI struct {
+	lastHelp                 string
+	font                     uintptr
+	headerFont               uintptr
+	actionFont               uintptr
+	testFont                 uintptr
+	applyingProfile          bool
+	controls                 map[int]uintptr
+	deviceComboIDs           map[int][]int
+	deviceComboGUIDs         map[int][]string
+	axisNames                []string
 	uiReady                  bool
 	visualsPaused            bool
-	mappingActive            atomic.Bool
-	walkingActive            atomic.Bool
-	mappingStarting          atomic.Bool
-	profileCyclePending      atomic.Bool
-	xboxReady                atomic.Bool
-	xboxSlot                 atomic.Int32
-	testUntilMu              sync.RWMutex
-	testUntil                time.Time
-	cameraTestMu             sync.RWMutex
-	cameraTestUntil          time.Time
-	cameraTestValue          float64
-	monitorMu                sync.RWMutex
-	monitor                  monitorState
-	keyboardMu               sync.Mutex
-	keyboardDown             map[uint16]bool
 	tooltipHwnd              uintptr
 	tooltipTexts             []*uint16
 	tooltipHelp              map[uintptr]string
@@ -1499,9 +1528,14 @@ type appState struct {
 	contentWidth             int
 	contentHeight            int
 	tuning                   *axisTuningPopup
-	activeRightTab           int // 0 = mappings, 1 = embedded tuning; never persisted
+	activeRightTab           int // 0 = mappings, 1 = embedded tuning, 2 = wheel haptics; never persisted
 	mappingTabGroup          []uintptr
+	mappingTabSet            map[uintptr]bool
+	mappingScrollY           int
+	mappingScrollLimit       int
 	calibrationTabGroup      []uintptr
+	wheelFFBTabGroup         []uintptr
+	openTrackTabGroup        []uintptr
 	monitorLeftHeading       uintptr
 	monitorRightHeading      uintptr
 	monitorOutputHeading     uintptr
@@ -1554,19 +1588,50 @@ type appState struct {
 	twistRightKeyGroup       []uintptr
 	onFootThumbGroup         []uintptr
 	onFootButtonGroup        []uintptr
+}
 
-	xbox     xboxBridge
-	hid      hidManager
-	di       directInputManager
-	stopCh   chan struct{}
-	stopOnce sync.Once
-	pollWG   sync.WaitGroup
-	winmmMu  sync.Mutex
-
-	pendingMu   sync.Mutex
-	statusQueue []string
-	detectQueue []detectResult
-	learnQueue  []learnResult
+type appState struct {
+	*playerUI
+	player              int // zero-based logical player
+	selected            atomic.Bool
+	startWG             sync.WaitGroup
+	captureBusy         atomic.Bool
+	hwnd                uintptr
+	cfgMu               sync.RWMutex
+	cfg                 config
+	profileSwitchMu     sync.RWMutex // serializes poll output and in-place profile swapping
+	profilesMu          sync.Mutex
+	profiles            profileCollection
+	profileSaveDisabled bool
+	devicesMu           sync.RWMutex
+	devices             []deviceInfo
+	mappingActive       atomic.Bool
+	walkingActive       atomic.Bool
+	mappingStarting     atomic.Bool
+	profileCyclePending atomic.Bool
+	xboxReady           atomic.Bool
+	xboxSlot            atomic.Int32
+	testUntilMu         sync.RWMutex
+	testUntil           time.Time
+	cameraTestMu        sync.RWMutex
+	cameraTestUntil     time.Time
+	cameraTestValue     float64
+	monitorMu           sync.RWMutex
+	monitor             monitorState
+	keyboardMu          sync.Mutex
+	keyboardDown        map[uint16]bool
+	tracker             headTracker
+	xbox                xboxBridge
+	hid                 hidManager
+	di                  *directInputManager
+	stopCh              chan struct{}
+	stopOnce            sync.Once
+	pollWG              sync.WaitGroup
+	winmmMu             sync.Mutex
+	pendingMu           sync.Mutex
+	statusQueue         []string
+	detectQueue         []detectResult
+	learnQueue          []learnResult
 }
 
 var app *appState
@@ -1658,6 +1723,16 @@ func isRightTabTextControl(a *appState, ctrl uintptr) bool {
 		}
 	}
 	for _, h := range a.calibrationTabGroup {
+		if h == ctrl {
+			return true
+		}
+	}
+	for _, h := range a.wheelFFBTabGroup {
+		if h == ctrl {
+			return true
+		}
+	}
+	for _, h := range a.openTrackTabGroup {
 		if h == ctrl {
 			return true
 		}
@@ -2164,17 +2239,17 @@ func main() {
 	icc := initCommonControlsEx{DwSize: uint32(unsafe.Sizeof(initCommonControlsEx{})), DwICC: 0x000000FF}
 	procInitCommonControlsEx.Call(uintptr(unsafe.Pointer(&icc)))
 	app = &appState{
-		controls:         make(map[int]uintptr),
-		deviceComboIDs:   make(map[int][]int),
-		deviceComboGUIDs: make(map[int][]string),
-		baseRects:        make(map[uintptr]rect),
-		contentWidth:     1680,
-		contentHeight:    1110,
-		axisNames:        []string{"X", "Y", "Z", "X Rotation (R)", "Y Rotation (U)", "Z Rotation (V)"},
-		tooltipHelp:      make(map[uintptr]string),
-		keyboardDown:     make(map[uint16]bool),
-		stopCh:           make(chan struct{}),
+		playerUI: &playerUI{
+			controls: make(map[int]uintptr), deviceComboIDs: make(map[int][]int), deviceComboGUIDs: make(map[int][]string),
+			baseRects: make(map[uintptr]rect), contentWidth: 1680, contentHeight: 1110,
+			axisNames: []string{"X", "Y", "Z", "X Rotation (R)", "Y Rotation (U)", "Z Rotation (V)"}, tooltipHelp: make(map[uintptr]string),
+		},
+		keyboardDown: make(map[uint16]bool), stopCh: make(chan struct{}),
 	}
+	app.di = &directInputManager{}
+	app.selected.Store(true)
+	players[0] = app
+	app.xbox.player = 0
 	app.xboxSlot.Store(-1)
 	app.cfg = defaultConfig()
 	loadConfig(&app.cfg)
@@ -2237,8 +2312,16 @@ func main() {
 	}
 	app.updateScrollbars()
 
-	app.pollWG.Add(1)
-	go app.pollLoop()
+	initOtherPlayers(app)
+	root := app
+	for _, a := range players {
+		a.pollWG.Add(1)
+		go a.pollLoop()
+	}
+	root.pollWG.Add(1)
+	go func() { defer root.pollWG.Done(); root.tracker.receive(root.stopCh) }()
+	go runAudioRumble(root.stopCh, func(err error) { root.postStatus("Audio rumble unavailable: " + err.Error()) })
+	tfStream.reportErr = func(err error) { root.postStatus(err.Error()) }
 
 	var m msg
 	for {
@@ -2250,11 +2333,24 @@ func main() {
 		procDispatchMessageW.Call(uintptr(unsafe.Pointer(&m)))
 	}
 
-	app.stopOnce.Do(func() { close(app.stopCh) })
-	app.pollWG.Wait()
-	app.releaseAllKeyboardOutputs()
-	app.xbox.Stop()
-	app.di.Stop()
+	for _, a := range players {
+		a.stopOnce.Do(func() { close(a.stopCh) })
+	}
+	for _, a := range players {
+		a.startWG.Wait()
+		a.pollWG.Wait()
+	}
+	releaseAllHaptics()
+	tfStream.Set(false) // request Trueforce shutdown without blocking indefinitely
+	_ = tfStream.waitStopped(750 * time.Millisecond)
+	for _, a := range players {
+		a.releaseAllKeyboardOutputs()
+		if a.xboxReady.Load() {
+			_ = a.xbox.Update(xusbReport{})
+		}
+		a.xbox.Stop()
+	}
+	root.di.Stop()
 	if mainBackgroundBrush != 0 {
 		procDeleteObject.Call(mainBackgroundBrush)
 		mainBackgroundBrush = 0
@@ -2263,10 +2359,11 @@ func main() {
 
 func defaultConfig() config {
 	return config{
-		InputBackend:    "Auto",
-		ControlMode:     "HOSAS",
-		DrivingWheel:    defaultDrivingWheel(),
-		HotasThrottleID: -1, HotasThrottleAxis: 1, HotasBrakeBehavior: "Digital at Idle", HotasBrakeThreshold: 5, HotasBrakeZone: 20,
+		InputBackend:         "Auto",
+		WheelCenteringSource: "Native",
+		ControlMode:          "HOSAS",
+		DrivingWheel:         defaultDrivingWheel(),
+		HotasThrottleID:      -1, HotasThrottleAxis: 1, HotasBrakeBehavior: "Digital at Idle", HotasBrakeThreshold: 5, HotasBrakeZone: 20,
 		HotatBrakeBehavior: "Off", HotatBrakeThreshold: 5, HotatBrakeZone: 20,
 		HotasStickID: -1, HotasStickXAxis: 0, HotasStickYAxis: 1,
 		LeftID: 0, RightID: 1, PedalID: -1,
@@ -2293,8 +2390,9 @@ func defaultConfig() config {
 		ThumbDISideAxis:        3,
 		ThumbDIForwardAxis:     4,
 		PollingHz:              500,
-		MonitorDuringGameplay:  false,
-		Bindings:               make(map[string]binding),
+		OpenTrackSource:        "Tobii", OpenTrackYawThreshold: 10, OpenTrackPitchThreshold: 10, OpenTrackSensitivity: 100, OpenTrackYawMap: "Camera X", OpenTrackPitchMap: "Camera Y",
+		MonitorDuringGameplay: false,
+		Bindings:              make(map[string]binding),
 	}
 }
 
@@ -2312,16 +2410,39 @@ func configPath() string {
 	return filepath.Join(dir, "hosas_config.json")
 }
 
-func loadConfig(c *config) {
-	data, err := os.ReadFile(configPath())
+func loadConfig(c *config) { loadConfigFrom(c, configPath()) }
+func loadConfigFrom(c *config, path string) {
+	data, err := os.ReadFile(path)
 	if err != nil {
 		return
 	}
 	// First try normal decoding. The schema intentionally matches v0.6 field names.
 	var tmp config
 	if err := json.Unmarshal(data, &tmp); err == nil {
+		normalizeCentering(&tmp)
 		if tmp.Bindings == nil {
 			tmp.Bindings = make(map[string]binding)
+		}
+		if tmp.OpenTrackSource == "" {
+			tmp.OpenTrackSource = "Tobii"
+			tmp.OpenTrackYawThreshold = 10
+			tmp.OpenTrackPitchThreshold = 10
+			tmp.OpenTrackSensitivity = 100
+		}
+		if tmp.OpenTrackYawMap == "" {
+			tmp.OpenTrackYawMap = "Camera X"
+		}
+		if tmp.OpenTrackPitchMap == "" {
+			tmp.OpenTrackPitchMap = "Camera Y"
+		}
+		if tmp.OpenTrackYawThreshold < 0 || tmp.OpenTrackYawThreshold > maxHeadThreshold {
+			tmp.OpenTrackYawThreshold = 10
+		}
+		if tmp.OpenTrackPitchThreshold < 0 || tmp.OpenTrackPitchThreshold > maxHeadThreshold {
+			tmp.OpenTrackPitchThreshold = 10
+		}
+		if tmp.OpenTrackSensitivity < 1 || tmp.OpenTrackSensitivity > 200 {
+			tmp.OpenTrackSensitivity = 100
 		}
 		if tmp.Deadzone < 0 || tmp.Deadzone > 40 {
 			tmp.Deadzone = 6
@@ -2848,26 +2969,30 @@ func keyName(vk int) string {
 	return fmt.Sprintf("VK 0x%02X", vk)
 }
 
-func saveConfig() {
-	app.cfgMu.RLock()
-	c := app.cfg
-	c.Bindings = make(map[string]binding, len(app.cfg.Bindings))
-	for k, v := range app.cfg.Bindings {
+func saveConfig() { app.savePlayerConfig() }
+func (a *appState) savePlayerConfig() {
+	a.cfgMu.RLock()
+	c := a.cfg
+	c.Bindings = make(map[string]binding, len(a.cfg.Bindings))
+	for k, v := range a.cfg.Bindings {
 		c.Bindings[k] = v
 	}
-	app.cfgMu.RUnlock()
+	a.cfgMu.RUnlock()
 	data, err := json.MarshalIndent(c, "", "  ")
 	if err != nil {
 		return
 	}
 	p := configPath()
+	if a.player != 0 {
+		p = playerConfigPath(a.player)
+	}
 	tmp := p + ".tmp"
 	if os.WriteFile(tmp, data, 0644) == nil {
 		_ = os.Remove(p)
 		_ = os.Rename(tmp, p)
 	}
-	if err := app.persistProfiles(c); err != nil {
-		app.postStatus("Profile save warning: " + err.Error())
+	if err := a.persistProfiles(c); err != nil {
+		a.postStatus("Profile save warning: " + err.Error())
 	}
 }
 
@@ -2999,9 +3124,9 @@ func readJoy(id int) (joyInfoEx, bool) {
 	var j joyInfoEx
 	j.Size = uint32(unsafe.Sizeof(j))
 	j.Flags = JOY_RETURNALL
-	app.winmmMu.Lock()
+	sharedWinMMMu.Lock()
 	r, _, _ := procJoyGetPosEx.Call(uintptr(id), uintptr(unsafe.Pointer(&j)))
-	app.winmmMu.Unlock()
+	sharedWinMMMu.Unlock()
 	return j, uint32(r) == JOYERR_NOERROR
 }
 
@@ -3039,17 +3164,17 @@ func axisRange(c joyCaps, axis int) (uint32, uint32) {
 	}
 	return 0, 65535
 }
-func axisNormalized(deviceID, axis int, invert bool, j joyInfoEx) float64 {
-	app.devicesMu.RLock()
+func (a *appState) axisNormalized(deviceID, axis int, invert bool, j joyInfoEx) float64 {
+	a.devicesMu.RLock()
 	var caps *joyCaps
-	for i := range app.devices {
-		if app.devices[i].ID == deviceID {
-			cp := app.devices[i].Caps
+	for i := range a.devices {
+		if a.devices[i].ID == deviceID {
+			cp := a.devices[i].Caps
 			caps = &cp
 			break
 		}
 	}
-	app.devicesMu.RUnlock()
+	a.devicesMu.RUnlock()
 	minv, maxv := uint32(0), uint32(65535)
 	if caps != nil {
 		minv, maxv = axisRange(*caps, axis)
@@ -3070,17 +3195,17 @@ func axisNormalized(deviceID, axis int, invert bool, j joyInfoEx) float64 {
 // This is intentionally explicit even though many symmetric WinMM axes normalize
 // similarly, because throttle devices are not spring-centered and users need a
 // predictable midpoint-neutral mode.
-func axisThrottleCenteredNormalized(deviceID, axis int, invert bool, j joyInfoEx) float64 {
-	app.devicesMu.RLock()
+func (a *appState) axisThrottleCenteredNormalized(deviceID, axis int, invert bool, j joyInfoEx) float64 {
+	a.devicesMu.RLock()
 	var caps *joyCaps
-	for i := range app.devices {
-		if app.devices[i].ID == deviceID {
-			cp := app.devices[i].Caps
+	for i := range a.devices {
+		if a.devices[i].ID == deviceID {
+			cp := a.devices[i].Caps
 			caps = &cp
 			break
 		}
 	}
-	app.devicesMu.RUnlock()
+	a.devicesMu.RUnlock()
 	minv, maxv := uint32(0), uint32(65535)
 	if caps != nil {
 		minv, maxv = axisRange(*caps, axis)
@@ -3163,7 +3288,7 @@ func (a *appState) readConfiguredAxis(backend, guid string, deviceID, axis int, 
 		}
 	}
 	if deviceID >= 0 && axis >= 0 && axis < 6 && winOK[deviceID] {
-		return axisNormalized(deviceID, axis, invert, winStates[deviceID]), true
+		return a.axisNormalized(deviceID, axis, invert, winStates[deviceID]), true
 	}
 	return 0, false
 }
@@ -3180,7 +3305,7 @@ func (a *appState) readConfiguredThrottleCentered(backend, guid string, deviceID
 		}
 	}
 	if deviceID >= 0 && axis >= 0 && axis < 6 && winOK[deviceID] {
-		return axisThrottleCenteredNormalized(deviceID, axis, invert, winStates[deviceID]), true
+		return a.axisThrottleCenteredNormalized(deviceID, axis, invert, winStates[deviceID]), true
 	}
 	return 0, false
 }
@@ -3241,7 +3366,8 @@ func (a *appState) pollLoop() {
 	// 500/1000Hz polling, including while the game monitor is disabled.
 	var lastRawRead time.Time
 	var walkingButtonWasPressed bool // poll-goroutine-only edge detector
-	var cycleButtonWasPressed bool   // don't repeat while a button is held
+	var headRecenterWasPressed bool
+	var cycleButtonWasPressed bool // don't repeat while a button is held
 	var lastRawMode string
 	var rawCache struct{ throttle, stickX, stickY, leftY, rightY, leftX, rightX, wheelX, wheelAccel, wheelBrake float64 }
 
@@ -3250,6 +3376,9 @@ func (a *appState) pollLoop() {
 		case <-a.stopCh:
 			return
 		case <-ticker.C:
+			if !a.selected.Load() && !a.mappingActive.Load() {
+				continue
+			}
 			a.profileSwitchMu.RLock()
 			a.cfgMu.RLock()
 			c := a.cfg
@@ -3260,6 +3389,8 @@ func (a *appState) pollLoop() {
 				ticker = time.NewTicker(desiredInterval)
 				currentInterval = desiredInterval
 			}
+
+			a.updatePlayerHaptics(c)
 
 			cycleBind, cycleBound, nextProfile := a.cycleSettings()
 			ids := []int{}
@@ -3332,7 +3463,7 @@ func (a *appState) pollLoop() {
 			cyclePressed := cycleBound && bindingPressed(cycleBind, states, okmap, diStates, diOK)
 			if cyclePressed && !cycleButtonWasPressed && nextProfile != 0 &&
 				!a.mappingStarting.Load() && a.profileCyclePending.CompareAndSwap(false, true) {
-				if posted, _, _ := procPostMessageW.Call(a.hwnd, WM_APP_PROFILE, uintptr(nextProfile), 0); posted == 0 {
+				if posted, _, _ := procPostMessageW.Call(a.hwnd, WM_APP_PROFILE, uintptr(nextProfile), uintptr(a.player)); posted == 0 {
 					a.profileCyclePending.Store(false)
 				}
 			}
@@ -3351,6 +3482,12 @@ func (a *appState) pollLoop() {
 				a.walkingActive.Store(!a.walkingActive.Load())
 			}
 			walkingButtonWasPressed = buttonPressed
+			recenterBind, recenterBound := c.Bindings["HEADRECENTER"]
+			recenterPressed := recenterBound && (!cycleBound || !samePhysicalBinding(recenterBind, cycleBind)) && (!bound || !samePhysicalBinding(recenterBind, walkingBind)) && bindingPressed(recenterBind, states, okmap, diStates, diOK)
+			if recenterPressed && !headRecenterWasPressed && c.OpenTrackEnabled {
+				a.tracker.recenter()
+			}
+			headRecenterWasPressed = recenterPressed
 			walking := a.walkingActive.Load() && a.mappingActive.Load() && a.xboxReady.Load()
 			l, r := 0.0, 0.0
 			hotasThrottle, hotasX, hotasY := 0.0, 0.0, 0.0
@@ -3538,9 +3675,17 @@ func (a *appState) pollLoop() {
 			keyboardWanted := make(map[uint16]bool)
 			for i, bo := range buttonOutputs {
 				pressed := false
-				if b, ok := c.Bindings[bo.Key]; ok && (!bound || !samePhysicalBinding(b, walkingBind)) && (!cycleBound || !samePhysicalBinding(b, cycleBind)) {
-					pressed = bindingPressed(b, states, okmap, diStates, diOK)
+				reserved := []binding{}
+				if bound {
+					reserved = append(reserved, walkingBind)
 				}
+				if cycleBound {
+					reserved = append(reserved, cycleBind)
+				}
+				if rb, ok := c.Bindings["HEADRECENTER"]; ok {
+					reserved = append(reserved, rb)
+				}
+				pressed = mappingBindingPressed(c, bo.Key, states, okmap, diStates, diOK, reserved...)
 				if pressed {
 					outputHighlights |= uint32(1) << uint(i)
 					if bo.Mask != 0 {
@@ -3758,7 +3903,17 @@ func (a *appState) pollLoop() {
 							if bo.Mask == 0 || bo.Key == "LT" || bo.Key == "RT" {
 								continue
 							}
-							if b, ok := c.Bindings[bo.Key]; ok && (!bound || !samePhysicalBinding(b, walkingBind)) && (!cycleBound || !samePhysicalBinding(b, cycleBind)) && bindingPressed(b, states, okmap, diStates, diOK) {
+							reserved := []binding{}
+							if bound {
+								reserved = append(reserved, walkingBind)
+							}
+							if cycleBound {
+								reserved = append(reserved, cycleBind)
+							}
+							if rb, ok := c.Bindings["HEADRECENTER"]; ok {
+								reserved = append(reserved, rb)
+							}
+							if mappingBindingPressed(c, bo.Key, states, okmap, diStates, diOK, reserved...) {
 								rep.Buttons |= bo.Mask
 							}
 						}
@@ -3812,6 +3967,8 @@ func (a *appState) pollLoop() {
 					}
 				}
 
+				yaw, pitch, tracked, _ := a.tracker.sample()
+				applyHeadTracking(&rep, c, yaw, pitch, tracked, walking)
 				if cameraTest {
 					rep.ThumbRX = floatToStick(cameraTestValue)
 				}
@@ -3826,6 +3983,9 @@ func (a *appState) pollLoop() {
 }
 
 func (a *appState) applyKeyboardOutputs(wanted map[uint16]bool) {
+	if a.player != 0 {
+		return
+	} // keyboard is OS-global; only Player 1 emits keyboard macros
 	a.keyboardMu.Lock()
 	defer a.keyboardMu.Unlock()
 	if a.keyboardDown == nil {
@@ -3952,56 +4112,59 @@ func angleDistance(a, b int) int {
 }
 
 func (a *appState) startMappingAsync() {
-	a.postStatus("Creating virtual Xbox controller...")
-	before := xinputConnectedSlots()
-	a.walkingActive.Store(false) // always begin a new virtual controller in Racing Mode
-	if err := a.xbox.Start(); err != nil {
+	controllerStartMu.Lock()
+	defer controllerStartMu.Unlock()
+	defer func() {
 		a.mappingStarting.Store(false)
+		procPostMessageW.Call(a.hwnd, WM_APP_XBOX, 0, uintptr(a.player))
+	}()
+	select {
+	case <-a.stopCh:
+		return
+	default:
+	}
+	before := xinputConnectedSlots()
+	if len(before) >= 4 {
+		a.postStatus("Cannot initiate: all four Windows XInput slots are occupied.")
+		return
+	}
+	a.postStatus(fmt.Sprintf("Creating virtual Xbox Controller %d...", a.player+1))
+	a.walkingActive.Store(false)
+	if err := a.xbox.Start(); err != nil {
 		a.mappingActive.Store(false)
 		a.xboxReady.Store(false)
 		a.xboxSlot.Store(-1)
-		a.postStatus("Xbox output ERROR: " + err.Error() + "  Run Install.cmd and restart Windows if ViGEmBus was just installed.")
-		procPostMessageW.Call(a.hwnd, WM_APP_XBOX, 0, 0)
+		a.postStatus("Xbox output ERROR: " + err.Error() + ". Run Install.cmd and restart Windows if ViGEmBus was just installed.")
 		return
 	}
-
-	// The target now exists. Enable output immediately; XInput slot detection can finish in parallel.
 	a.xboxReady.Store(true)
 	a.mappingActive.Store(true)
-
 	slot := -1
 	for i := 0; i < 20; i++ {
-		time.Sleep(100 * time.Millisecond)
-		after := xinputConnectedSlots()
-		for _, s := range after {
-			if !containsInt(before, s) {
-				slot = s
-				break
-			}
+		select {
+		case <-a.stopCh:
+			return
+		case <-time.After(100 * time.Millisecond):
+		}
+		if n, supported := a.xbox.userIndex(); supported {
+			slot = n
+		} else {
+			slot = uniqueNewSlot(before, xinputConnectedSlots())
 		}
 		if slot >= 0 {
 			break
 		}
 	}
-	if slot < 0 {
-		after := xinputConnectedSlots()
-		if len(after) > 0 && len(before) == 0 {
-			slot = after[0]
-		}
-	}
 	a.xboxSlot.Store(int32(slot))
-	a.mappingStarting.Store(false)
-	if slot >= 0 {
-		a.postStatus(a.mappingStatus())
-	} else {
-		a.postStatus(a.mappingStatus())
-	}
-	procPostMessageW.Call(a.hwnd, WM_APP_XBOX, 0, 0)
+	a.postStatus(a.mappingStatus())
 }
 
 func (a *appState) stopMapping() {
 	// Stop output first so the polling loop no longer submits reports while the target is removed.
 	a.mappingActive.Store(false)
+	a.profileSwitchMu.Lock()
+	defer a.profileSwitchMu.Unlock()
+	a.releasePlayerHaptics()
 	a.walkingActive.Store(false)
 	a.releaseAllKeyboardOutputs()
 	a.xboxReady.Store(false)
@@ -4015,9 +4178,10 @@ func (a *appState) stopMapping() {
 	a.cameraTestValue = 0
 	a.cameraTestMu.Unlock()
 
+	_ = a.xbox.Update(xusbReport{})
 	a.xbox.Stop()
 	a.postStatus("Mapping stopped. Virtual Xbox controller disconnected and released.")
-	procPostMessageW.Call(a.hwnd, WM_APP_XBOX, 0, 0)
+	procPostMessageW.Call(a.hwnd, WM_APP_XBOX, 0, uintptr(a.player))
 }
 
 func containsInt(xs []int, v int) bool {
@@ -4167,6 +4331,7 @@ func (x *xboxBridge) Start() error {
 		return err
 	}
 	x.dll = dll
+	x.getUserIndex, _ = dll.FindProc("vigem_target_x360_get_user_index")
 	client, _, _ := x.alloc.Call()
 	if client == 0 {
 		return fmt.Errorf("vigem_alloc failed")
@@ -4188,6 +4353,12 @@ func (x *xboxBridge) Start() error {
 		x.cleanupLocked()
 		return fmt.Errorf("could not add virtual Xbox controller (0x%X)", uint32(r))
 	}
+	// Game rumble for the wheel; optional so older ViGEmClient builds still work.
+	if reg, err := dll.FindProc("vigem_target_x360_register_notification"); err == nil {
+		if r, _, _ = reg.Call(client, target, x360NotificationCallback, uintptr(x.player+1)); uint32(r) == 0x20000000 {
+			x.notifyUnregister, _ = dll.FindProc("vigem_target_x360_unregister_notification")
+		}
+	}
 	x.ready = true
 	neutral := xusbReport{}
 	_, _, _ = x.targetUpdate.Call(x.client, x.target, uintptr(unsafe.Pointer(&neutral)))
@@ -4199,6 +4370,9 @@ func (x *xboxBridge) Update(r xusbReport) error {
 	if !x.ready {
 		return fmt.Errorf("Xbox not ready")
 	}
+	if r.RightTrigger > menuThrottleMin {
+		x.throttleAt.Store(time.Now().UnixNano())
+	}
 	rc, _, _ := x.targetUpdate.Call(x.client, x.target, uintptr(unsafe.Pointer(&r)))
 	if uint32(rc) != 0x20000000 {
 		return fmt.Errorf("update failed 0x%X", uint32(rc))
@@ -4207,6 +4381,14 @@ func (x *xboxBridge) Update(r xusbReport) error {
 }
 func (x *xboxBridge) Stop() { x.mu.Lock(); defer x.mu.Unlock(); x.cleanupLocked() }
 func (x *xboxBridge) cleanupLocked() {
+	if x.target != 0 && x.notifyUnregister != nil {
+		x.notifyUnregister.Call(x.target)
+	}
+	x.notifyUnregister = nil
+	x.getUserIndex = nil
+	x.rumbleLarge.Store(0)
+	x.rumbleSmall.Store(0)
+	x.throttleAt.Store(0)
 	if x.target != 0 && x.client != 0 && x.targetRemove != nil {
 		x.targetRemove.Call(x.client, x.target)
 	}
@@ -4266,7 +4448,9 @@ func wndProc(hwnd uintptr, message uint32, wParam, lParam uintptr) uintptr {
 		}
 	case WM_MOUSEWHEEL:
 		app.closeCombo(false)
-		app.handleMouseWheel(wParam)
+		if !app.mappingWheelScroll(wParam, lParam) {
+			app.handleMouseWheel(wParam)
+		}
 		return 0
 	case WM_SIZE:
 		app.closeCombo(false)
@@ -4274,7 +4458,11 @@ func wndProc(hwnd uintptr, message uint32, wParam, lParam uintptr) uintptr {
 		return 0
 	case WM_VSCROLL:
 		app.closeCombo(false)
-		app.handleScroll(false, wParam)
+		if lParam == app.controls[idMappingScroll] {
+			app.handleMappingScroll(wParam)
+		} else {
+			app.handleScroll(false, wParam)
+		}
 		return 0
 	case WM_HSCROLL:
 		app.closeCombo(false)
@@ -4285,6 +4473,7 @@ func wndProc(hwnd uintptr, message uint32, wParam, lParam uintptr) uintptr {
 		// coalesced so dragging a slider does not hammer the config file.
 		app.flushTuningWhenDue(false)
 		app.refreshWalkingUI()
+		app.refreshHeadTrackingUI()
 		app.refreshMonitor()
 		if app.tuning != nil {
 			app.tuning.refreshLiveInput()
@@ -4294,20 +4483,35 @@ func wndProc(hwnd uintptr, message uint32, wParam, lParam uintptr) uintptr {
 		app.updateHoverTooltip()
 		return 0
 	case WM_APP_STATUS:
-		app.drainStatus()
+		if int(lParam) == app.player {
+			app.drainStatus()
+		}
 		return 0
 	case WM_APP_DETECT:
-		app.drainDetect()
+		if int(lParam) == app.player {
+			app.drainDetect()
+		}
 		return 0
 	case WM_APP_LEARN:
-		app.drainLearn()
+		if int(lParam) == app.player {
+			app.drainLearn()
+		}
 		return 0
 	case WM_APP_PROFILE:
-		app.switchProfile(int(wParam))
-		app.profileCyclePending.Store(false)
+		if a := playerByIndex(int(lParam)); a != nil {
+			a.switchProfile(int(wParam))
+			a.profileCyclePending.Store(false)
+		}
 		return 0
 	case WM_APP_XBOX:
 		app.refreshXboxUI()
+		if p := playerByIndex(int(lParam)); p != nil && p != app {
+			p.pendingMu.Lock()
+			if len(p.statusQueue) > 0 {
+				setText(app.controls[idStatus], fmt.Sprintf("Controller %d: %s", p.player+1, p.statusQueue[len(p.statusQueue)-1]))
+			}
+			p.pendingMu.Unlock()
+		}
 		return 0
 	case WM_CLOSE:
 		procDestroyWindow.Call(hwnd)
@@ -4320,7 +4524,11 @@ func wndProc(hwnd uintptr, message uint32, wParam, lParam uintptr) uintptr {
 				procDeleteObject.Call(font)
 			}
 		}
-		app.stopOnce.Do(func() { close(app.stopCh) })
+		for _, a := range players {
+			if a != nil {
+				a.stopOnce.Do(func() { close(a.stopCh) })
+			}
+		}
 		procPostQuitMessage.Call(0)
 		return 0
 	}
@@ -4467,30 +4675,51 @@ func (a *appState) updateHoverTooltip() {
 	}
 	var hovered uintptr
 	help := ""
-	for h, text := range a.tooltipHelp {
-		if vis, _, _ := procIsWindowVisible.Call(h); vis == 0 {
-			continue
+	packed := uintptr(uint64(uint32(pt.X)) | uint64(uint32(pt.Y))<<32)
+	hit, _, _ := procWindowFromPoint227.Call(packed)
+	root, _, _ := procGetAncestor227.Call(hit, 2) // GA_ROOT: avoid showing help over other applications.
+	if root == a.hwnd {
+		var actual uintptr
+		for h := hit; h != 0 && h != a.hwnd; {
+			if _, ok := a.tooltipHelp[h]; ok && h != a.controls[idRightPanelTabs] {
+				actual = h
+				break
+			}
+			h, _, _ = procGetParent227.Call(h)
 		}
-		var rc rect
-		if r, _, _ := procGetWindowRect.Call(h, uintptr(unsafe.Pointer(&rc))); r == 0 {
-			continue
-		}
-		if pt.X >= rc.Left && pt.X < rc.Right && pt.Y >= rc.Top && pt.Y < rc.Bottom {
-			hovered, help = h, text
-			break
+		best := hoverChoice{}
+		for h, txt := range a.tooltipHelp {
+			if vis, _, _ := procIsWindowVisible.Call(h); vis == 0 {
+				continue
+			}
+			var rc rect
+			if ok, _, _ := procGetWindowRect.Call(h, uintptr(unsafe.Pointer(&rc))); ok == 0 {
+				continue
+			}
+			if pt.X < rc.Left || pt.X >= rc.Right || pt.Y < rc.Top || pt.Y >= rc.Bottom {
+				continue
+			}
+			tab := h == a.controls[idRightPanelTabs]
+			if tab && !isTabHeader(h, pt) {
+				continue
+			}
+			candidate := hoverChoice{handle: h, area: int64(rc.Right-rc.Left) * int64(rc.Bottom-rc.Top), generic: tab, exact: h == actual}
+			if betterHover(candidate, best) {
+				best = candidate
+				hovered = h
+				help = txt
+			}
 		}
 	}
-	if hovered == 0 {
-		if a.tooltipHover != 0 {
-			setText(a.controls[idHelpText], "Help: hover over a control to see what it does.")
-			a.tooltipHover = 0
-		}
-		return
+	message := "Help: hover over a control to see what it does."
+	if hovered != 0 {
+		message = "Help: " + help
 	}
-	if hovered != a.tooltipHover {
-		setText(a.controls[idHelpText], "Help: "+help)
-		a.tooltipHover = hovered
+	if message != a.lastHelp {
+		setText(a.controls[idHelpText], message)
+		a.lastHelp = message
 	}
+	a.tooltipHover = hovered
 }
 
 // Keep the original v2.0.4 control positions, including the help strip and
@@ -4498,7 +4727,12 @@ func (a *appState) updateHoverTooltip() {
 // of the stale 1680x1110 virtual canvas that showed phantom scrollbars.
 func (a *appState) fitContentBounds() {
 	maxRight, maxBottom := 0, 0
-	for _, r := range a.baseRects {
+	for h, r := range a.baseRects {
+		// Mappings has its own scrollbar: its offscreen rows are not part of
+		// the main window's virtual canvas.
+		if a.mappingTabSet[h] {
+			continue
+		}
 		if int(r.Right) > maxRight {
 			maxRight = int(r.Right)
 		}
@@ -4564,6 +4798,9 @@ func (a *appState) repositionScrolledChildren() {
 		}
 		x := int(r.Left) - a.scrollX
 		y := int(r.Top) - a.scrollY
+		if a.mappingTabSet[h] {
+			y -= a.mappingScrollY
+		}
 		if hdwp != 0 {
 			next, _, _ := procDeferWindowPos.Call(hdwp, h, 0, uintptr(x), uintptr(y), 0, 0, SWP_NOSIZE|SWP_NOZORDER|SWP_NOACTIVATE)
 			if next != 0 {
@@ -4576,6 +4813,7 @@ func (a *appState) repositionScrolledChildren() {
 	if hdwp != 0 {
 		procEndDeferWindowPos.Call(hdwp)
 	}
+	a.updateMappingViewport()
 	a.redrawAfterScroll()
 }
 
@@ -4970,7 +5208,7 @@ func (a *appState) updateContextVisibility() {
 	// Move Camera alone must not expose buttons that cannot send output.
 	controllerActive := a.mappingActive.Load() && a.xboxReady.Load()
 	a.setGroupVisible(a.cameraTestGroup, cameraTestControlsVisible(controllerActive, cameraModes...))
-	a.setGroupVisible([]uintptr{a.controls[idTestA]}, controllerActive)
+	procEnableWindow227.Call(a.controls[idTestA], boolParam(controllerActive))
 	// Negative polarity is a lever-only option. Invert continues to reverse travel.
 	for _, twist := range []struct {
 		axisTypeID, negativeID int
@@ -5009,7 +5247,7 @@ func (a *appState) updateContextVisibility() {
 
 // selectRightTab toggles panel controls without resetting the active tab on mode changes.
 func (a *appState) selectRightTab(tab int) {
-	if tab != 1 {
+	if tab < 0 || tab > 3 {
 		tab = 0
 	}
 	a.closeCombo(false)
@@ -5021,6 +5259,12 @@ func (a *appState) selectRightTab(tab int) {
 		procSendMessageW.Call(nativeTabs, TCM_SETCURSEL, uintptr(tab), 0)
 	}
 	a.setGroupVisible(a.mappingTabGroup, tab == 0)
+	if bar := a.controls[idMappingScroll]; bar != 0 {
+		procShowWindow.Call(bar, map[bool]uintptr{true: SW_SHOW, false: SW_HIDE}[tab == 0])
+	}
+	a.updateMappingViewport()
+	a.setGroupVisible(a.wheelFFBTabGroup, tab == 2)
+	a.setGroupVisible(a.openTrackTabGroup, tab == 3)
 	for _, h := range a.calibrationTabGroup {
 		if h != a.controls[idPreserve] {
 			procShowWindow.Call(h, map[bool]uintptr{true: SW_SHOW, false: SW_HIDE}[tab == 1])
@@ -5078,7 +5322,7 @@ func (a *appState) createDrivingWheelUI() {
 	}
 	// Pedal 1/2 are fixed to acceleration/brake; only the optional third pedal is remappable.
 	a.controlWheelGroup = append(a.controlWheelGroup,
-		a.createLabel("Mode", 698, 175, 50, 22), a.createCombo(748, 171, 160, 170, idWheelPedal3Mode))
+		a.createLabel("Mode", 683, 175, 45, 22), a.createCombo(730, 171, 95, 170, idWheelPedal3Mode))
 	// The Rudder Pedals row is reused as Hand Brake in this control mode.
 	// Shifted row occupies y=433 after updateContextVisibility applies its 45px offset.
 	a.handbrakeButtonGroup = append(a.handbrakeButtonGroup,
@@ -5147,18 +5391,7 @@ func (a *appState) createUI() {
 	// Five complete settings profiles live above Control Mode. Native
 	// push-like check buttons show which slot is active without adding rows
 	// to the existing Podracer/HOTAS input area.
-	a.createLabel("Profiles", 830, 52, 90, 22)
-	for i := 0; i < profileCount; i++ {
-		a.createControl("BUTTON", fmt.Sprintf("%d", i+1), WS_CHILD|WS_VISIBLE|WS_TABSTOP|BS_AUTOCHECKBOX|BS_PUSHLIKE,
-			925+i*38, 45, 33, 27, idProfileFirst+i)
-	}
-	for i := 0; i < profileCount; i++ {
-		a.createCheck("", 928+i*38, 77, 26, 24, idProfileIncludeFirst+i)
-	}
-	a.createLabel("Control mode", 830, 110, 95, 22)
-	a.createCombo(925, 105, 185, 160, idControlMode)
-	a.createLabel("Input API", 830, 143, 90, 22)
-	a.createCombo(925, 137, 185, 140, idInputBackend)
+
 	a.createButton("Refresh devices", 830, 168, 120, 27, idRefresh)
 	a.createButton("HidHide Setup", 960, 168, 150, 27, idHidHideSetup)
 
@@ -5380,6 +5613,21 @@ func (a *appState) createUI() {
 		a.baseRects[h] = r
 		procSetWindowPos.Call(h, 0, uintptr(r.Left), uintptr(r.Top), 0, 0, SWP_NOSIZE|SWP_NOZORDER|SWP_NOACTIVATE)
 	}
+	a.createLabel("Player", 830, 48, 90, 22)
+	a.createCombo(925, 43, 185, 160, idPlayerSelect)
+	a.setComboOptions(idPlayerSelect, []string{"Player 1", "Player 2", "Player 3", "Player 4"})
+	a.createLabel("Profiles", 830, 86, 90, 22)
+	for i := 0; i < profileCount; i++ {
+		a.createControl("BUTTON", fmt.Sprintf("%d", i+1), WS_CHILD|WS_VISIBLE|WS_TABSTOP|BS_AUTOCHECKBOX|BS_PUSHLIKE,
+			925+i*38, 79, 33, 27, idProfileFirst+i)
+	}
+	for i := 0; i < profileCount; i++ {
+		a.createCheck("", 928+i*38, 111, 26, 24, idProfileIncludeFirst+i)
+	}
+	a.createLabel("Control mode", 830, 144, 95, 22)
+	a.createCombo(925, 139, 185, 160, idControlMode)
+	a.createLabel("Input API", 830, 177, 90, 22)
+	a.createCombo(925, 171, 185, 140, idInputBackend)
 	// Help is kept at the bottom of the virtual layout, BELOW the HOTAS
 	// diagnostics at y=855..910 and above the footer at y=1027. Create it
 	// after the vertical-reflow loop so it cannot inherit an offset.
@@ -5408,7 +5656,7 @@ func (a *appState) createUI() {
 	// not under them. 43px rows retain a two-line physical-button assignment.
 	// The new sidebar bounds keep total content height near the main controls.
 	const bindingX = 1145
-	const bindingRowHeight = 41
+	const bindingRowHeight = 78
 	const bindingTop = 84
 	// A real, OS-themed tab control supplies raised selected and recessed
 	// inactive tabs with a continuous shared page border. It belongs to the
@@ -5416,7 +5664,7 @@ func (a *appState) createUI() {
 	// the page content (created next) in sibling Z-order.
 	panelTabs := a.createControl("SysTabControl32", "", WS_CHILD|WS_VISIBLE|WS_TABSTOP,
 		bindingX-13, 12, 640, 976, idRightPanelTabs)
-	for i, name := range []string{"Mappings", "Input Curves/Axis Tuning"} {
+	for i, name := range []string{"Mappings", "Input Curves/Axis Tuning", "Wheel Haptics", "OpenTrack"} {
 		label := utf16ptr(name)
 		item := tabControlItem{Mask: TCIF_TEXT, Text: label}
 		procSendMessageW.Call(panelTabs, TCM_INSERTITEMW, uintptr(i), uintptr(unsafe.Pointer(&item)))
@@ -5453,9 +5701,12 @@ func (a *appState) createUI() {
 	drawBinding := func(i, y int) {
 		bo := buttonOutputs[i]
 		a.createControl("BUTTON", bo.Label, WS_CHILD|WS_VISIBLE|BS_PUSHBUTTON|BS_MULTILINE, bindingX, y, 145, 37, idLearnBase+200+i)
-		a.createControl("STATIC", "Not assigned", WS_CHILD|WS_VISIBLE|SS_LEFT, bindingX+153, y+2, 305, 37, idLearnBase+100+i)
-		a.createButton("Learn", bindingX+465, y+3, 62, 30, idLearnBase+i)
-		a.createButton("Clear", bindingX+535, y+3, 62, 30, idLearnClearBase+i)
+		a.createControl("STATIC", "Not assigned", WS_CHILD|WS_VISIBLE|SS_LEFT, bindingX+153, y+2, 305, 31, idLearnBase+100+i)
+		a.createButton("Learn", bindingX+465, y+2, 62, 30, idLearnBase+i)
+		a.createButton("Clear", bindingX+535, y+2, 62, 30, idLearnClearBase+i)
+		a.createControl("STATIC", "Not assigned (input 2)", WS_CHILD|WS_VISIBLE|SS_LEFT, bindingX+153, y+39, 305, 31, idSecondLabelBase+i)
+		a.createButton("Learn", bindingX+465, y+38, 62, 30, idSecondLearnBase+i)
+		a.createButton("Clear", bindingX+535, y+38, 62, 30, idSecondClearBase+i)
 	}
 	for i := 0; i < standardCount; i++ {
 		drawBinding(i, bindingTop+i*bindingRowHeight)
@@ -5465,10 +5716,19 @@ func (a *appState) createUI() {
 		drawBinding(i, specificHeadingY+28+(i-standardCount)*bindingRowHeight)
 	}
 
-	for h := range a.baseRects {
+	a.mappingTabSet = make(map[uintptr]bool)
+	lastBottom := 0
+	for h, r := range a.baseRects {
 		if !mappingBefore[h] {
 			a.mappingTabGroup = append(a.mappingTabGroup, h)
+			a.mappingTabSet[h] = true
+			lastBottom = max(lastBottom, int(r.Bottom))
 		}
+	}
+	a.mappingScrollLimit = max(0, lastBottom-956)
+	a.createControl("SCROLLBAR", "", WS_CHILD|WS_VISIBLE|0x0001, bindingX+603, 62, 18, 890, idMappingScroll)
+	if bar := a.controls[idMappingScroll]; bar != 0 {
+		procSetScrollRange.Call(bar, SB_CTL, 0, uintptr(a.mappingScrollLimit), 1)
 	}
 	// Calibration tab: selector and Podracer-only Hybrid are no longer in the left panel.
 	a.calibrationTabGroup = append(a.calibrationTabGroup,
@@ -5480,19 +5740,79 @@ func (a *appState) createUI() {
 		a.createCheck("Hybrid preserve thrust", bindingX+292, 99, 240, 27, idPreserve))
 	a.calibrationTabGroup = append(a.calibrationTabGroup, a.controls[idPreserve])
 	a.createEmbeddedAxisTuning(bindingX, 152, axisWidth, 807)
+	// Wheel Haptics tab: force feedback strengths (wheel_ffb_windows.go).
+	a.wheelFFBTabGroup = append(a.wheelFFBTabGroup,
+		a.createLabel("Wheel Haptics", bindingX, 64, 240, 24),
+		a.createCheck("Enable wheel haptics (opt in)", bindingX, 87, axisWidth, 25, idWheelHapticsEnabled),
+		a.createLabel("OFF by default. Enable only when ready for physical wheel movement. One player can use wheel haptics at a time in this beta. Start with low strength.", bindingX, 114, axisWidth, 44))
+	a.wheelFFBTabGroup = append(a.wheelFFBTabGroup, a.createLabel("Centering source", bindingX, 166, 150, 22), a.createCombo(bindingX+160, 161, 320, 130, idCenteringSource))
+	a.setComboOptions(idCenteringSource, []string{"Manufacturer / Native", "Application spring"})
+	for i, f := range []struct {
+		name string
+		id   int
+	}{{"Centering spring", idWheelCenteringStrength}, {"Game rumble", idWheelRumbleStrength}, {"Audio rumble", idWheelAudioStrength}} {
+		y := 203 + i*40
+		a.wheelFFBTabGroup = append(a.wheelFFBTabGroup,
+			a.createLabel(f.name, bindingX, y+4, 150, 22),
+			a.createEdit("0", bindingX+160, y, 50, 25, f.id),
+			a.createLabel("%", bindingX+216, y+4, 20, 22))
+	}
+	a.wheelFFBTabGroup = append(a.wheelFFBTabGroup,
+		a.createCheck("Send audio rumble to Trueforce (experimental; close G HUB)", bindingX, 325, axisWidth, 25, idWheelTrueforce))
+	a.wheelFFBTabGroup = append(a.wheelFFBTabGroup,
+		a.createLabel("Audio rumble listens only to Galactic Racer's own sound (voice chat and other apps are ignored) and starts automatically when the game is running. Lower in-game music volume if it drowns out the engine.", bindingX, 365, axisWidth, 44))
+	// OpenTrack accepts a common localhost UDP feed; hardware/source selection is guidance.
+	a.openTrackTabGroup = append(a.openTrackTabGroup,
+		a.createLabel("OpenTrack Head Tracking", bindingX, 64, axisWidth, 24),
+		a.createCheck("Enable head tracking", bindingX, 95, axisWidth, 26, idHeadEnabled),
+		a.createLabel("Source configured in OpenTrack", bindingX, 137, 220, 24),
+		a.createCombo(bindingX+240, 132, 320, 180, idHeadSource),
+		a.createLabel("Output: UDP over network -> 127.0.0.1:4243", bindingX, 177, axisWidth, 24),
+		a.createLabel("Yaw threshold (0-360)", bindingX, 220, 220, 24),
+		a.createEdit("10", bindingX+240, 215, 70, 26, idHeadYawThreshold),
+		a.createLabel("Yaw maps to", bindingX, 262, 220, 24),
+		a.createCombo(bindingX+240, 255, 320, 180, idHeadYawMap),
+		a.createCheck("Invert yaw", bindingX+240, 294, 180, 25, idHeadYawInvert),
+		a.createLabel("Pitch threshold (0-360)", bindingX, 341, 220, 24),
+		a.createEdit("10", bindingX+240, 336, 70, 26, idHeadPitchThreshold),
+		a.createLabel("Pitch maps to", bindingX, 383, 220, 24),
+		a.createCombo(bindingX+240, 376, 320, 180, idHeadPitchMap),
+		a.createCheck("Invert pitch", bindingX+240, 415, 180, 25, idHeadPitchInvert),
+		a.createLabel("Sensitivity (0-200%)", bindingX, 460, 220, 24),
+		a.createEdit("100", bindingX+240, 455, 70, 26, idHeadSensitivity),
+		a.createButton("Recenter now", bindingX, 514, 155, 31, idHeadRecenter),
+		a.createButton("Learn recenter", bindingX+170, 514, 130, 31, idHeadRecenterLearn),
+		a.createButton("Clear", bindingX+314, 514, 80, 31, idHeadRecenterClear),
+		a.createControl("STATIC", "Not assigned", WS_CHILD|WS_VISIBLE|SS_LEFT, bindingX, 552, axisWidth, 32, idHeadRecenterLabel),
+		a.createControl("STATIC", "Listening...", WS_CHILD|WS_VISIBLE|SS_LEFT, bindingX, 600, axisWidth, 26, idHeadStatus),
+		a.createControl("STATIC", "Yaw 0.0°  Pitch 0.0°", WS_CHILD|WS_VISIBLE|SS_LEFT, bindingX, 635, axisWidth, 30, idHeadAngles),
+		a.createControl("STATIC", "Camera output: inactive", WS_CHILD|WS_VISIBLE|SS_LEFT, bindingX, 678, axisWidth, 43, idHeadOutput),
+		a.createLabel("OpenTrack supplies processed angles (not necessarily physical head degrees). The neutral threshold is absolute on either side of recenter. Returning to center STOPS camera rotation, but does not reset game camera direction. Tracking loss releases outputs.", bindingX, 742, axisWidth, 102),
+	)
+	for _, name := range []string{"Tobii", "Phone (UDP)", "Webcam (NeuralNet)", "TrackIR (bridge)"} {
+		a.comboAdd(idHeadSource, name)
+	}
+	for _, id := range []int{idHeadYawMap, idHeadPitchMap} {
+		for _, name := range []string{"Camera X", "Camera Y", "Vehicle Pitch", "Off"} {
+			a.comboAdd(id, name)
+		}
+	}
 	// Start on Mappings regardless of the saved control mode.
 	a.selectRightTab(0)
 
-	// Right-align the three action buttons against the usable tab content edge.
-	// Preserve each width, inter-button spacing, and the help/footer clearance.
-	footerShift := axisWidth - (408 + 153)
-	if footerShift < 0 {
-		footerShift = 0
-	}
+	// Single-line footer; reserve the right edge for Save settings.
 	applyEmphasisFont(a.createButton("Links to new updates/socials", 20, 1027, 260, 34, idSocialLinks), a.actionFont)
-	applyEmphasisFont(a.createButton("Test Xbox A", bindingX+footerShift, 1027, 110, 34, idTestA), a.testFont)
-	applyEmphasisFont(a.createButton("Initiate Xbox Controller", bindingX+footerShift+118, 1027, 280, 34, idStart), a.actionFont)
-	applyEmphasisFont(a.createButton("Save settings", bindingX+footerShift+408, 1027, 153, 34, idSave), a.actionFont)
+	applyEmphasisFont(a.createButton("Test Xbox A", 290, 1027, 120, 34, idTestA), a.testFont)
+	saveX := usableRight - 153
+	startX := saveX - 10 - 4*220
+	for i, id := range controllerIDs {
+		a.createButton(controllerLabel(i, false, false), startX+i*220, 1027, 212, 34, id)
+	}
+	applyEmphasisFont(a.createButton("Save settings", saveX, 1027, 153, 34, idSave), a.actionFont)
+	a.tooltipForID(idPlayerSelect, "Select whose settings and live monitor are displayed. Does not disconnect controllers. Windows assigns actual XInput slots.")
+	for i, id := range controllerIDs {
+		a.tooltipForID(id, fmt.Sprintf("Start or stop logical controller %d independently. Windows assigns XInput slots.", i+1))
+	}
 
 	// Hover help.
 	a.tooltipForID(idHOTATBrakeBehavior, "RACING: HOTAT shared left/right braking. Off = forward only; Digital at Idle = full brake under Idle %; Analog Brake Zone = proportional braking below Zone %. Walking instead uses a fixed 45-55% travel neutral zone (stand still), regardless of these racing settings.")
@@ -5520,16 +5840,16 @@ func (a *appState) createUI() {
 	a.tooltipForID(idWalkingLearn, "Assign a physical button/hat from either connected controller to toggle Walking Mode ON/OFF, one change per button press.")
 	a.tooltipForID(idWalkingClear, "Remove the Walking Mode toggle binding. The software toggle will still work.")
 	a.tooltipForID(idWalkingLabel, "Assigned physical button or POV hat toggles walking once per press. Reserved from Xbox mappings. Do not assign the same control as Cycle Profile: profile cycling takes priority.")
-	a.tooltipForID(idCycleLearn, "Learn a physical controller button or POV hat to cycle through checked profiles. Each fresh press advances one included slot (wrapping 5 to 1). This binding is GLOBAL across all five profiles and reserved from ordinary Xbox mappings.")
+	a.tooltipForID(idCycleLearn, "Learn a physical controller button or POV hat to cycle through checked profiles. Each fresh press advances one included slot (wrapping 5 to 1). This binding is shared across this player's five profiles and reserved from ordinary Xbox mappings.")
 	a.tooltipForID(idCycleClear, "Remove the global Cycle Profile Button assignment. Profiles and inclusion checkboxes remain saved.")
-	a.tooltipForID(idCycleLabel, "Cycle Profile Button: global hardware binding, independent of all five profiles. Checked profiles are visited in order; unchecked profiles are only skipped, never deleted. If none are checked, the button does nothing.")
+	a.tooltipForID(idCycleLabel, "Cycle Profile Button: shared within this player only, independent of all five profiles. Checked profiles are visited in order; unchecked profiles are only skipped, never deleted. If none are checked, the button does nothing.")
 	a.tooltipForID(idHOTATBrakeZone, "Analog Brake Zone controls RACING braking only, not Walking Mode. Walking always stands still at 45-55% throttle travel, walks backward below and forward above that range.")
-	a.tooltipForID(idStart, "Creates the virtual Xbox controller and begins sending configured controller/keyboard outputs to the game. Deactivate Xbox Controller removes the virtual controller.")
-	a.tooltipForID(idTestA, "Send a short Xbox A-button pulse through the virtual controller. Initiate Xbox Controller must be active.")
+	a.tooltipForID(idStart, "Start or stop Controller 1 independently. Windows assigns actual XInput slots.")
+	a.tooltipForID(idTestA, "Send a short Xbox A-button pulse through the selected player's virtual controller. Initiate that controller first.")
 	a.tooltipForID(idTestCamLeft, "Force virtual Xbox Right Stick X fully left briefly. Useful for camera-output diagnostics.")
 	a.tooltipForID(idTestCamRight, "Force virtual Xbox Right Stick X fully right briefly. Useful for camera-output diagnostics.")
-	a.tooltipForID(idSave, "Save this profile's device, axis, polling, twist, pedal, Walking Mode and learned Xbox-button settings. Global Profile Cycle binding and inclusion checkboxes are saved in the profile collection.")
-	a.tooltipForID(idRightPanelTabs, "Mappings contains Xbox button bindings and the GLOBAL Cycle Profile button. Input Curves/Axis Tuning adjusts racing response shapes and polling. Two Stage Custom Midpoint determines where curve segments join; it does NOT move Walking Mode neutral, which stays fixed at 45-55% on physical throttle axes.")
+	a.tooltipForID(idSave, "Save all four players, their active profiles and independent profile-cycle settings.")
+	a.tooltipForID(idRightPanelTabs, "Mappings provides two physical bindings per Xbox output; use its right-side scroll bar or mouse wheel to see more. OpenTrack receives head-tracking UDP. Mappings contains Xbox button bindings and the GLOBAL Cycle Profile button. Input Curves/Axis Tuning adjusts racing response shapes and polling. Wheel Haptics sets centering and rumble strength for force feedback wheels. Two Stage Custom Midpoint determines where curve segments join; it does NOT move Walking Mode neutral, which stays fixed at 45-55% on physical throttle axes.")
 	a.tooltipForID(idPreserve, "ON (default): when both inputs are forward, thrust follows the stronger input, preserving acceleration while steering. Pulling one input behind center progressively reduces thrust. Both inputs backward retain reverse/braking. OFF: thrust is the average of Left Input and Right Input, so turning by moving one stick less forward also reduces acceleration (e.g. Left 100%, Right 0% produces only 50% thrust).")
 	a.tooltipForID(idPollingRate, "Native Windows dropdown: all five 100/200/250/500/1000 Hz choices are available. Controller loop polling frequency. Changes save to polling_hz in your existing settings file and are restored after installing an update. Higher rates may use more CPU; hardware/Windows update rates can still be lower.")
 	a.tooltipForID(idSocialLinks, "Open https://linktr.ee/jaffaquake in your default web browser to find new updates and socials.")
@@ -5554,7 +5874,9 @@ func (a *appState) createUI() {
 	a.tooltipForID(idPedalLeftKey, "Keyboard key held when the pedal axis moves left past the configured threshold. Includes Shift, left/right Control, Alt, Tab and other common keys.")
 	a.tooltipForID(idPedalRightKey, "Keyboard key held when the pedal axis moves right past the configured threshold. Includes Shift, left/right Control, Alt, Tab and other common keys.")
 	for i, bo := range buttonOutputs {
-		a.tooltipForID(idLearnBase+i, "Click Learn, then press the controller button/hat/switch you want assigned to "+bo.Label+".")
+		a.tooltipForID(idLearnBase+i, "Input 1: press the physical button/hat/switch to assign to "+bo.Label+".")
+		a.tooltipForID(idSecondLearnBase+i, "Optional Input 2 for "+bo.Label+": either assignment activates the same Xbox output. Clear individually.")
+		a.tooltipForID(idSecondClearBase+i, "Remove only Input 2 for "+bo.Label+"; Input 1 remains unchanged.")
 		a.tooltipForID(idLearnBase+200+i, "Live indicator for "+bo.Label+". It highlights when the learned physical input is pressed while the visual monitor is active.")
 		a.tooltipForID(idLearnClearBase+i, "Clear the saved "+bo.Label+" assignment and return it to Not assigned.")
 		if bo.Key == "LT" {
@@ -5592,6 +5914,19 @@ func (a *appState) createUI() {
 		a.tooltipForID(row.invert, row.label+": reverse physical travel/direction.")
 		a.tooltipForID(row.detect, row.label+": move this wheel or pedal strongly to automatically detect device, axis and direction.")
 	}
+	a.tooltipForID(idHeadEnabled, "Use OpenTrack's UDP over network output at 127.0.0.1:4243. Head yaw and pitch become Xbox camera-stick directions only when enabled, while tracking packets are fresh.")
+	a.tooltipForID(idHeadSource, "Informational tracking-source selection. Choose Tobii, compatible phone, webcam NeuralNet, or compatible TrackIR bridge in OpenTrack itself; this app receives the same UDP pose for every source.")
+	a.tooltipForID(idHeadYawThreshold, "Yaw threshold accepts 0-360 OpenTrack output units (processed angles, usually degrees). Values from -threshold to +threshold send no yaw command; beyond that the stick ramps toward full speed. Recenter defines zero. This does NOT specify an exact game camera angle.")
+	a.tooltipForID(idHeadPitchThreshold, "Pitch threshold accepts 0-360 processed OpenTrack angle units. Inside +/-threshold is neutral; beyond it output ramps toward full stick. OpenTrack mapping curves can amplify actual head movement.")
+	a.tooltipForID(idHeadOutput, "Calculated input strength produced by OpenTrack after your thresholds, sensitivity, inversion and per-axis mapping. It is not absolute game camera position; other physical inputs may combine with it.")
+	a.tooltipForID(idHeadRecenter, "Capture your current tracked head orientation as yaw=0 and pitch=0. This does not reset the game's camera direction.")
+	a.tooltipForID(idHeadRecenterLearn, "Learn a physical button or POV to recenter head tracking without leaving the game; reserved from ordinary Xbox mappings.")
+	a.tooltipForID(idWheelHapticsEnabled, "One player can use wheel haptics at a time. OFF by default: haptic forces can move a physical steering wheel. Enable explicitly after lowering strength settings and clearing hands/obstacles. Deactivation immediately stops DirectInput effects and requests Trueforce shutdown.")
+	a.tooltipForID(idCenteringSource, "Native leaves driver centering unchanged where supported; exclusive DirectInput access may interfere. Application spring uses our own centering. Native mode does not support experimental Trueforce. This is not head-tracking recenter.")
+	a.tooltipForID(idWheelCenteringStrength, "Application spring strength (0-100%). Only editable in Application spring mode.")
+	a.tooltipForID(idWheelRumbleStrength, "Game rumble (boosts, crashes) played on the wheel (0-100%). 0 turns it off.")
+	a.tooltipForID(idWheelTrueforce, "Application spring mode only; one wheel-haptics owner at a time in this beta. Logitech RS50 / G PRO only. Plays game audio on the wheel's Trueforce haptics instead of as force feedback, so it buzzes without pulling the rim. Centering and game rumble move into the same stream. G HUB and SimHub must be closed.")
+	a.tooltipForID(idWheelAudioStrength, "Continuous rumble from the bass of Galactic Racer's own audio (0-100%). Needs Windows 10 build 20348 or newer. 0 turns it off.")
 	a.tooltipForID(idWheelPedal3Mode, "Optional Pedal 3: Off, Boost (Xbox A), or Drift (Xbox X). Signals past the calibration deadzone send a full button press.")
 	a.tooltipForID(idWheelHandbrakeButton, "Use a learned digital handbrake button instead of the analog Hand Brake axis. Pressed equals 100%.")
 	a.tooltipForID(idWheelHandbrakeDetect, "Detect Hand Brake analog axis: pull the handbrake once. Use Button Input instead for a digital switch.")
@@ -5607,6 +5942,9 @@ func (a *appState) createUI() {
 }
 
 func (a *appState) populateCombos() {
+	prior := a.applyingProfile
+	a.applyingProfile = true
+	defer func() { a.applyingProfile = prior }()
 	a.cfgMu.RLock()
 	backend := normalizeInputBackend(a.cfg.InputBackend)
 	a.cfgMu.RUnlock()
@@ -5709,6 +6047,9 @@ func (a *appState) populateCombos() {
 }
 
 func (a *appState) applyConfigToUI() {
+	prior := a.applyingProfile
+	a.applyingProfile = true
+	defer func() { a.applyingProfile = prior }()
 	a.cfgMu.RLock()
 	c := a.cfg
 	a.cfgMu.RUnlock()
@@ -5831,6 +6172,30 @@ func (a *appState) applyConfigToUI() {
 	comboSetIndex(idPedalLeftKey, keyOptionIndex(c.PedalLeftKey))
 	comboSetIndex(idPedalRightKey, keyOptionIndex(c.PedalRightKey))
 	setText(a.controls[idPedalStrength], strconv.Itoa(c.PedalSteerStrength))
+	comboSetIndex(idCenteringSource, 0)
+	if c.WheelCenteringSource != "Native" {
+		comboSetIndex(idCenteringSource, 1)
+	}
+	setText(a.controls[idWheelCenteringStrength], strconv.Itoa(ffbPercent(c.WheelCenteringStrength, defaultWheelCenteringStrength)))
+	a.updateCenteringUI()
+	setText(a.controls[idWheelRumbleStrength], strconv.Itoa(ffbPercent(c.WheelRumbleStrength, defaultWheelRumbleStrength)))
+	setText(a.controls[idWheelAudioStrength], strconv.Itoa(ffbPercent(c.WheelAudioStrength, defaultWheelAudioStrength)))
+	setChecked(a.controls[idWheelTrueforce], c.WheelTrueforce)
+	setChecked(a.controls[idWheelHapticsEnabled], c.WheelHapticsEnabled)
+	setChecked(a.controls[idHeadEnabled], c.OpenTrackEnabled)
+	setChecked(a.controls[idHeadYawInvert], c.OpenTrackYawInvert)
+	setChecked(a.controls[idHeadPitchInvert], c.OpenTrackPitchInvert)
+	setText(a.controls[idHeadYawThreshold], strconv.Itoa(c.OpenTrackYawThreshold))
+	setText(a.controls[idHeadPitchThreshold], strconv.Itoa(c.OpenTrackPitchThreshold))
+	setText(a.controls[idHeadSensitivity], strconv.Itoa(c.OpenTrackSensitivity))
+	for id, option := range map[int]string{idHeadSource: c.OpenTrackSource, idHeadYawMap: c.OpenTrackYawMap, idHeadPitchMap: c.OpenTrackPitchMap} {
+		for i, name := range a.comboOptions[id] {
+			if name == option {
+				comboSetIndex(id, i)
+				break
+			}
+		}
+	}
 	setText(a.controls[idCameraSensitivity], strconv.Itoa(c.CameraSensitivity))
 	setText(a.controls[idCameraDeadzone], strconv.Itoa(c.CameraDeadzone))
 	setText(a.controls[idPedalKeyThreshold], strconv.Itoa(c.PedalKeyThreshold))
@@ -5981,25 +6346,37 @@ func comboSetIndex(id, idx int) {
 }
 func comboSetDevice(id, deviceID int) {
 	ids := app.deviceComboIDs[id]
-	idx := 0
 	for i, v := range ids {
 		if v == deviceID {
-			idx = i
-			break
+			comboSetIndex(id, i)
+			return
 		}
 	}
-	comboSetIndex(id, idx)
+	if deviceID >= 0 {
+		app.comboAdd(id, fmt.Sprintf("Unavailable [WinMM ID %d]", deviceID))
+		app.deviceComboIDs[id] = append(ids, deviceID)
+		app.deviceComboGUIDs[id] = append(app.deviceComboGUIDs[id], "")
+		comboSetIndex(id, len(ids))
+		return
+	}
+	comboSetIndex(id, 0)
 }
 func comboSetGUID(id int, guid string) {
 	guids := app.deviceComboGUIDs[id]
-	idx := 0
 	for i, v := range guids {
 		if strings.EqualFold(v, guid) {
-			idx = i
-			break
+			comboSetIndex(id, i)
+			return
 		}
 	}
-	comboSetIndex(id, idx)
+	if guid != "" {
+		app.comboAdd(id, "Unavailable [DirectInput] "+guid)
+		app.deviceComboGUIDs[id] = append(guids, guid)
+		app.deviceComboIDs[id] = append(app.deviceComboIDs[id], -1)
+		comboSetIndex(id, len(guids))
+		return
+	}
+	comboSetIndex(id, 0)
 }
 
 func comboGUID(id int) string {
@@ -6023,6 +6400,14 @@ func isChecked(h uintptr) bool {
 	return r == BST_CHECKED
 }
 func setText(h uintptr, s string) { procSetWindowTextW.Call(h, uintptr(unsafe.Pointer(utf16ptr(s)))) }
+
+// Avoid repainting read-only OpenTrack status values that have not changed.
+func setStatusText(h uintptr, value string) {
+	if h == 0 || getText(h) == value {
+		return
+	}
+	setText(h, value)
+}
 func getText(h uintptr) string {
 	buf := make([]uint16, 256)
 	n, _, _ := procGetWindowTextW.Call(h, uintptr(unsafe.Pointer(&buf[0])), uintptr(len(buf)))
@@ -6202,6 +6587,46 @@ func (a *appState) syncConfigFromUI() {
 		}
 		c.PedalKeyThreshold = n
 	}
+	c.WheelCenteringSource = "Native"
+	if comboIndex(idCenteringSource) == 1 {
+		c.WheelCenteringSource = "Application"
+	}
+	c.WheelTrueforce = isChecked(a.controls[idWheelTrueforce])
+	c.WheelHapticsEnabled = isChecked(a.controls[idWheelHapticsEnabled])
+	c.OpenTrackEnabled = isChecked(a.controls[idHeadEnabled])
+	c.OpenTrackYawInvert = isChecked(a.controls[idHeadYawInvert])
+	c.OpenTrackPitchInvert = isChecked(a.controls[idHeadPitchInvert])
+	c.OpenTrackSource = a.selectedComboOption(idHeadSource)
+	c.OpenTrackYawMap = a.selectedComboOption(idHeadYawMap)
+	c.OpenTrackPitchMap = a.selectedComboOption(idHeadPitchMap)
+	for _, entry := range []struct {
+		id       int
+		val      *int
+		max      int
+		fallback int
+	}{
+		{idHeadYawThreshold, &c.OpenTrackYawThreshold, maxHeadThreshold, 10},
+		{idHeadPitchThreshold, &c.OpenTrackPitchThreshold, maxHeadThreshold, 10},
+		{idHeadSensitivity, &c.OpenTrackSensitivity, 200, 100},
+	} {
+		if n, e := strconv.Atoi(strings.TrimSpace(getText(a.controls[entry.id]))); e == nil {
+			*entry.val = max(0, min(entry.max, n))
+		} else {
+			*entry.val = entry.fallback
+		}
+	}
+	// The UI shows the effective 0-100%; config keeps 0 for "default", so an explicit 0 is stored as off (-1).
+	for _, f := range []struct {
+		id  int
+		dst *int
+	}{{idWheelCenteringStrength, &c.WheelCenteringStrength}, {idWheelRumbleStrength, &c.WheelRumbleStrength}, {idWheelAudioStrength, &c.WheelAudioStrength}} {
+		if n, e := strconv.Atoi(strings.TrimSpace(getText(a.controls[f.id]))); e == nil {
+			if n <= 0 {
+				n = -1
+			}
+			*f.dst = min(n, 100)
+		}
+	}
 	if n, e := strconv.Atoi(strings.TrimSpace(getText(a.controls[idPedalStrength]))); e == nil {
 		if n < 0 {
 			n = 0
@@ -6257,6 +6682,19 @@ func (a *appState) onCommand(id, notify int) {
 	case id >= idProfileIncludeFirst && id < idProfileIncludeFirst+profileCount && notify == BN_CLICKED:
 		a.updateProfileIncluded(id-idProfileIncludeFirst, isChecked(a.controls[id]))
 		return
+	case id == idHeadRecenter && notify == BN_CLICKED:
+		if a.tracker.recenter() {
+			a.postStatus("Head tracking recentered at current orientation.")
+		} else {
+			a.postStatus("No fresh OpenTrack pose available to recenter.")
+		}
+		return
+	case id == idHeadRecenterLearn && notify == BN_CLICKED:
+		a.startLearn("HEADRECENTER", "OpenTrack recenter button")
+		return
+	case id == idHeadRecenterClear && notify == BN_CLICKED:
+		a.clearBinding("HEADRECENTER", "OpenTrack recenter button")
+		return
 	case id == idCycleLearn && notify == BN_CLICKED:
 		a.startLearn("PROFILECYCLE", "global Profile Cycle button")
 		return
@@ -6264,21 +6702,11 @@ func (a *appState) onCommand(id, notify int) {
 		a.updateCycleBinding(nil)
 		a.postStatus("Global Profile Cycle button cleared.")
 		return
-	case id == idStart && notify == BN_CLICKED:
-		if a.mappingStarting.Load() {
-			a.postStatus("Virtual Xbox controller is still starting...")
-			return
-		}
-		if a.mappingActive.Load() || a.xboxReady.Load() {
-			a.stopMapping()
-			return
-		}
-		a.syncConfigFromUI()
-		saveConfig()
-		a.mappingStarting.Store(true)
-		setText(a.controls[idStart], "Initiating...")
-		a.postStatus("Initiating virtual Xbox controller...")
-		go a.startMappingAsync()
+	case id == idPlayerSelect && notify == CBN_SELCHANGE:
+		selectPlayer(comboIndex(idPlayerSelect))
+		return
+	case controllerIndex(id) >= 0 && notify == BN_CLICKED:
+		togglePlayerController(controllerIndex(id))
 		return
 	case id == idWalkingToggle && notify == BN_CLICKED:
 		if !a.mappingActive.Load() || !a.xboxReady.Load() {
@@ -6336,8 +6764,12 @@ func (a *appState) onCommand(id, notify int) {
 		return
 	case id == idSave && notify == BN_CLICKED:
 		a.syncConfigFromUI()
-		saveConfig()
-		a.postStatus("Settings saved.")
+		for _, p := range players {
+			if p != nil {
+				p.savePlayerConfig()
+			}
+		}
+		a.postStatus("Settings saved for all four players.")
 		return
 	case id == idRefresh && notify == BN_CLICKED:
 		a.syncConfigFromUI()
@@ -6349,6 +6781,11 @@ func (a *appState) onCommand(id, notify int) {
 			a.devices = enumerateDevices()
 			a.devicesMu.Unlock()
 		} else {
+			if anyControllerActive() {
+				a.postStatus("Stop all virtual controllers before refreshing shared DirectInput devices.")
+				return
+			}
+			releaseAllHaptics()
 			_ = a.di.Restart(a.hwnd)
 		}
 		a.populateCombos()
@@ -6383,6 +6820,14 @@ func (a *appState) onCommand(id, notify int) {
 		return
 	case id == idWheelHandbrakeLearn && notify == BN_CLICKED:
 		a.startLearn("WHEELHANDBRAKE", "Hand Brake button")
+		return
+	case id >= idSecondClearBase && id < idSecondClearBase+len(buttonOutputs) && notify == BN_CLICKED:
+		def := buttonOutputs[id-idSecondClearBase]
+		a.clearBinding(secondaryKey(def.Key), def.Label+" input 2")
+		return
+	case id >= idSecondLearnBase && id < idSecondLearnBase+len(buttonOutputs) && notify == BN_CLICKED:
+		def := buttonOutputs[id-idSecondLearnBase]
+		a.startLearn(secondaryKey(def.Key), def.Label+" input 2")
 		return
 	case id >= idLearnClearBase && id < idLearnClearBase+len(buttonOutputs) && notify == BN_CLICKED:
 		def := buttonOutputs[id-idLearnClearBase]
@@ -6463,6 +6908,7 @@ func (a *appState) onCommand(id, notify int) {
 			}
 		}
 		a.syncConfigFromUI()
+		a.updateCenteringUI()
 		saveConfig() // Includes polling_hz; a changed rate survives software updates.
 		if notify == CBN_SELCHANGE || (notify == BN_CLICKED && (id == idLeftThrottleMode || id == idRightThrottleMode)) {
 			if id == idTwistLeftAxisType || id == idTwistRightAxisType {
@@ -6484,9 +6930,9 @@ func (a *appState) mappingStatus() string {
 	if a.xboxReady.Load() {
 		s := a.xboxSlot.Load()
 		if s >= 0 {
-			return fmt.Sprintf("Mapping ACTIVE. Windows sees Xbox controller in XInput slot %d.\r\nIn Galactic Racer, set your controller scheme to Default.", s+1)
+			return fmt.Sprintf("Controller %d ACTIVE. Windows XInput slot %d.\r\nIn Galactic Racer, use Default controller scheme.", a.player+1, s+1)
 		}
-		return "Mapping ACTIVE. Virtual Xbox controller is running.\r\nIn Galactic Racer, set your controller scheme to Default."
+		return fmt.Sprintf("Controller %d ACTIVE. XInput slot not confirmed.\r\nIn Galactic Racer, use Default controller scheme.", a.player+1)
 	}
 	return "Mapping ACTIVE, but Xbox output is not ready yet."
 }
@@ -6511,22 +6957,13 @@ func (a *appState) refreshWalkingUI() {
 }
 
 func (a *appState) refreshXboxUI() {
-	defer a.refreshWalkingUI()
-	if a.controls[idStart] == 0 {
-		return
+	for i, p := range players {
+		if p != nil && a.controls[controllerIDs[i]] != 0 {
+			setText(a.controls[controllerIDs[i]], controllerLabel(i, p.mappingStarting.Load(), p.xboxReady.Load()))
+		}
 	}
-	// Called on every virtual-controller start/stop completion message. Make
-	// diagnostics track actual readiness, including failed initialization.
-	defer a.updateContextVisibility()
-	if a.mappingStarting.Load() {
-		setText(a.controls[idStart], "Initiating...")
-		return
-	}
-	if a.mappingActive.Load() && a.xboxReady.Load() {
-		setText(a.controls[idStart], "Deactivate Xbox Controller")
-		return
-	}
-	setText(a.controls[idStart], "Initiate Xbox Controller")
+	a.refreshWalkingUI()
+	a.updateContextVisibility()
 }
 
 func (a *appState) refreshXInputReadback() {
@@ -6766,9 +7203,9 @@ func (a *appState) refreshMonitor() {
 
 func (a *appState) postStatus(s string) {
 	a.pendingMu.Lock()
-	a.statusQueue = append(a.statusQueue, s)
+	a.statusQueue = []string{s}
 	a.pendingMu.Unlock()
-	procPostMessageW.Call(a.hwnd, WM_APP_STATUS, 0, 0)
+	procPostMessageW.Call(a.hwnd, WM_APP_STATUS, 0, uintptr(a.player))
 }
 func (a *appState) drainStatus() {
 	a.pendingMu.Lock()
@@ -6781,6 +7218,10 @@ func (a *appState) drainStatus() {
 }
 
 func (a *appState) startDetect(side string) {
+	if !a.captureBusy.CompareAndSwap(false, true) {
+		a.postStatus("Wait for current input detection.")
+		return
+	}
 	a.cfgMu.RLock()
 	backend := normalizeInputBackend(a.cfg.InputBackend)
 	a.cfgMu.RUnlock()
@@ -6818,7 +7259,7 @@ func (a *appState) startDetectWinMM(side string) {
 		for _, d := range devs {
 			if st, ok := readJoy(d.ID); ok {
 				for ax := 0; ax < 6; ax++ {
-					bases[baseKey{d.ID, ax}] = axisNormalized(d.ID, ax, false, st)
+					bases[baseKey{d.ID, ax}] = a.axisNormalized(d.ID, ax, false, st)
 				}
 			}
 		}
@@ -6831,7 +7272,7 @@ func (a *appState) startDetectWinMM(side string) {
 			for _, d := range devs {
 				if st, ok := readJoy(d.ID); ok {
 					for ax := 0; ax < 6; ax++ {
-						v := axisNormalized(d.ID, ax, false, st)
+						v := a.axisNormalized(d.ID, ax, false, st)
 						delta := math.Abs(v - bases[baseKey{d.ID, ax}])
 						if delta > bestDelta {
 							bestDelta = delta
@@ -6875,7 +7316,7 @@ func (a *appState) detectStrongAxis(devs []deviceInfo, restrictDev, excludeDev, 
 				if d.ID == excludeDev && ax == excludeAxis {
 					continue
 				}
-				bases[baseKey{d.ID, ax}] = axisNormalized(d.ID, ax, false, st)
+				bases[baseKey{d.ID, ax}] = a.axisNormalized(d.ID, ax, false, st)
 			}
 		}
 	}
@@ -6899,7 +7340,7 @@ func (a *appState) detectStrongAxis(devs []deviceInfo, restrictDev, excludeDev, 
 				if !ok {
 					continue
 				}
-				v := axisNormalized(d.ID, ax, false, st)
+				v := a.axisNormalized(d.ID, ax, false, st)
 				signed := v - base
 				delta := math.Abs(signed)
 				if delta > bestDelta {
@@ -6916,6 +7357,9 @@ func (a *appState) detectStrongAxis(devs []deviceInfo, restrictDev, excludeDev, 
 }
 
 func (a *appState) startDetectThumbstick() {
+	if !a.captureBusy.CompareAndSwap(false, true) {
+		return
+	}
 	go func() {
 		sideGUID, sideName, sideAxis, sideCenter, sideSpan, sideScore, ok := a.detectDirectInputAxis(
 			"Thumbstick detect 1/2 (DirectInput): push the small thumbstick RIGHT now...", "", -1,
@@ -6976,7 +7420,7 @@ func (a *appState) detectThumbstickLegacy() {
 	a.postStatus("Legacy side axis found. Return it to center, then push FORWARD...")
 	deadline := time.Now().Add(3 * time.Second)
 	for time.Now().Before(deadline) {
-		if st, ok := readJoy(dev); ok && math.Abs(axisNormalized(dev, sideAxis, sideInvert, st)) < 0.25 {
+		if st, ok := readJoy(dev); ok && math.Abs(a.axisNormalized(dev, sideAxis, sideInvert, st)) < 0.25 {
 			break
 		}
 		time.Sleep(25 * time.Millisecond)
@@ -7005,9 +7449,10 @@ func (a *appState) queueDetect(r detectResult) {
 	a.pendingMu.Lock()
 	a.detectQueue = append(a.detectQueue, r)
 	a.pendingMu.Unlock()
-	procPostMessageW.Call(a.hwnd, WM_APP_DETECT, 0, 0)
+	procPostMessageW.Call(a.hwnd, WM_APP_DETECT, 0, uintptr(a.player))
 }
 func (a *appState) drainDetect() {
+	defer a.captureBusy.Store(false)
 	a.pendingMu.Lock()
 	q := append([]detectResult(nil), a.detectQueue...)
 	a.detectQueue = nil
@@ -7111,6 +7556,10 @@ func (a *appState) drainDetect() {
 }
 
 func (a *appState) startLearn(key, label string) {
+	if !a.captureBusy.CompareAndSwap(false, true) {
+		a.postStatus("Wait for current input learning.")
+		return
+	}
 	a.cfgMu.RLock()
 	backend := normalizeInputBackend(a.cfg.InputBackend)
 	a.cfgMu.RUnlock()
@@ -7265,12 +7714,14 @@ func (a *appState) queueLearn(r learnResult) {
 	a.pendingMu.Lock()
 	a.learnQueue = append(a.learnQueue, r)
 	a.pendingMu.Unlock()
-	procPostMessageW.Call(a.hwnd, WM_APP_LEARN, 0, 0)
+	procPostMessageW.Call(a.hwnd, WM_APP_LEARN, 0, uintptr(a.player))
 }
 func (a *appState) clearBinding(key, label string) {
 	a.cfgMu.Lock()
 	if a.cfg.Bindings != nil {
-		delete(a.cfg.Bindings, key)
+		b := copyBindings(a.cfg.Bindings)
+		delete(b, key)
+		a.cfg.Bindings = b
 	}
 	a.cfgMu.Unlock()
 	saveConfig()
@@ -7279,6 +7730,7 @@ func (a *appState) clearBinding(key, label string) {
 }
 
 func (a *appState) drainLearn() {
+	defer a.captureBusy.Store(false)
 	a.pendingMu.Lock()
 	q := append([]learnResult(nil), a.learnQueue...)
 	a.learnQueue = nil
@@ -7294,15 +7746,34 @@ func (a *appState) drainLearn() {
 			continue
 		}
 		a.cfgMu.Lock()
-		if a.cfg.Bindings == nil {
-			a.cfg.Bindings = make(map[string]binding)
-		}
-		a.cfg.Bindings[r.Key] = r.Binding
+		b := copyBindings(a.cfg.Bindings)
+		b[r.Key] = r.Binding
+		a.cfg.Bindings = b
 		a.cfgMu.Unlock()
 		saveConfig()
 		a.updateBindingLabels()
 		a.postStatus(fmt.Sprintf("%s assigned to %s.", outputLabel(r.Key), bindingDisplay(r.Binding)))
 	}
+}
+func secondaryKey(key string) string { return key + "__2" }
+func mappingBindingPressed(c config, key string, states map[int]joyInfoEx, oks map[int]bool, diStates map[string]diJoyState, diOK map[string]bool, reserved ...binding) bool {
+	for _, k := range []string{key, secondaryKey(key)} {
+		b, ok := c.Bindings[k]
+		if !ok {
+			continue
+		}
+		skip := false
+		for _, r := range reserved {
+			if r.Kind != "" && samePhysicalBinding(b, r) {
+				skip = true
+				break
+			}
+		}
+		if !skip && bindingPressed(b, states, oks, diStates, diOK) {
+			return true
+		}
+	}
+	return false
 }
 func outputLabel(k string) string {
 	if k == "WALKMODE" {
@@ -7311,7 +7782,13 @@ func outputLabel(k string) string {
 	if k == "PROFILECYCLE" {
 		return "Global Profile Cycle button"
 	}
+	if k == "HEADRECENTER" {
+		return "OpenTrack recenter button"
+	}
 	for _, b := range buttonOutputs {
+		if secondaryKey(b.Key) == k {
+			return b.Label + " input 2"
+		}
 		if b.Key == k {
 			return b.Label
 		}
@@ -7333,7 +7810,13 @@ func (a *appState) updateBindingLabels() {
 			s = bindingDisplay(b)
 		}
 		setText(a.controls[idLearnBase+100+i], s)
-		a.tooltipForID(idLearnBase+100+i, "Assigned to "+bo.Label+": "+s)
+		a.tooltipForID(idLearnBase+100+i, "Assigned to "+bo.Label+" input 1: "+s)
+		s2 := "Not assigned (input 2)"
+		if b, ok := c.Bindings[secondaryKey(bo.Key)]; ok {
+			s2 = bindingDisplay(b)
+		}
+		setText(a.controls[idSecondLabelBase+i], s2)
+		a.tooltipForID(idSecondLabelBase+i, "Optional second physical input for "+bo.Label+". Either input activates the same Xbox mapping. "+s2)
 	}
 	if h := a.controls[idWalkingLabel]; h != 0 {
 		s := "Not assigned"
@@ -7341,6 +7824,14 @@ func (a *appState) updateBindingLabels() {
 			s = bindingDisplay(b)
 		}
 		setText(h, s)
+	}
+	h := a.controls[idHeadRecenterLabel]
+	if h != 0 {
+		ss := "Recenter input: Not assigned"
+		if b, ok := c.Bindings["HEADRECENTER"]; ok {
+			ss = "Recenter input: " + bindingDisplay(b)
+		}
+		setText(h, ss)
 	}
 	a.refreshCycleBindingLabel()
 }
@@ -7385,4 +7876,118 @@ func povName(v int) string {
 	default:
 		return "Up-Left"
 	}
+}
+
+// Independent mapping-page vertical scroll, preserving the left-side controls.
+const SB_CTL = 2
+
+func (a *appState) updateMappingViewport() {
+	for _, h := range a.mappingTabGroup {
+		r := a.baseRects[h]
+		y := int(r.Top) - a.mappingScrollY
+		visible := a.activeRightTab == 0 && y >= 50 && y+int(r.Bottom-r.Top) <= 960
+		if visible {
+			procShowWindow.Call(h, SW_SHOW)
+		} else {
+			procShowWindow.Call(h, SW_HIDE)
+		}
+	}
+}
+func (a *appState) setMappingScroll(pos int) {
+	pos = max(0, min(a.mappingScrollLimit, pos))
+	if pos == a.mappingScrollY {
+		return
+	}
+	a.mappingScrollY = pos
+	if h := a.controls[idMappingScroll]; h != 0 {
+		procSetScrollPos.Call(h, SB_CTL, uintptr(pos), 1)
+	}
+	a.repositionScrolledChildren()
+}
+func (a *appState) mappingWheelScroll(wParam, lParam uintptr) bool {
+	if a.activeRightTab != 0 || a.mappingScrollLimit == 0 {
+		return false
+	}
+	pt := point{X: int32(int16(loword(lParam))), Y: int32(int16(hiword(lParam)))}
+	procScreenToClient.Call(a.hwnd, uintptr(unsafe.Pointer(&pt)))
+	if int(pt.X)+a.scrollX < 1132 || int(pt.X)+a.scrollX > 1775 || int(pt.Y)+a.scrollY < 12 || int(pt.Y)+a.scrollY > 985 {
+		return false
+	}
+	delta := int(int16(hiword(wParam)))
+	steps := delta / 120
+	if steps == 0 && delta != 0 {
+		steps = 1
+		if delta < 0 {
+			steps = -1
+		}
+	}
+	a.setMappingScroll(a.mappingScrollY - steps*65)
+	return true
+}
+func (a *appState) handleMappingScroll(wParam uintptr) {
+	pos := a.mappingScrollY
+	switch loword(wParam) {
+	case SB_LINEUP:
+		pos -= 39
+	case SB_LINEDOWN:
+		pos += 39
+	case SB_PAGEUP:
+		pos -= 720
+	case SB_PAGEDOWN:
+		pos += 720
+	case SB_THUMBPOSITION, SB_THUMBTRACK:
+		pos = int(hiword(wParam))
+	case SB_TOP:
+		pos = 0
+	case SB_BOTTOM:
+		pos = a.mappingScrollLimit
+	}
+	a.setMappingScroll(pos)
+}
+
+func (a *appState) refreshHeadTrackingUI() {
+	if a.activeRightTab != 3 {
+		return
+	}
+	yaw, pitch, ok, status := a.tracker.sample()
+	setStatusText(a.controls[idHeadStatus], "OpenTrack: "+status)
+	if ok {
+		setStatusText(a.controls[idHeadAngles], fmt.Sprintf("OpenTrack yaw %+.1f  pitch %+.1f (processed angle)", yaw, pitch))
+	} else {
+		setStatusText(a.controls[idHeadAngles], "Yaw --  Pitch -- (no fresh data)")
+	}
+	a.cfgMu.RLock()
+	c := a.cfg
+	a.cfgMu.RUnlock()
+	if !ok || !c.OpenTrackEnabled {
+		state := "disabled (enable head tracking)"
+		if c.OpenTrackEnabled {
+			state = "neutral (no fresh tracking data)"
+		}
+		setStatusText(a.controls[idHeadOutput], "Head tracking output: "+state)
+		return
+	}
+	yv := headCameraAxis(yaw, c.OpenTrackYawThreshold, c.OpenTrackSensitivity, c.OpenTrackYawInvert)
+	pv := headCameraAxis(pitch, c.OpenTrackPitchThreshold, c.OpenTrackSensitivity, c.OpenTrackPitchInvert)
+	setStatusText(a.controls[idHeadOutput], fmt.Sprintf("Yaw → %s %+.0f%% (%s)   |   Pitch → %s %+.0f%% (%s)",
+		c.OpenTrackYawMap, yv*100, headOutputState(c.OpenTrackYawMap, yv),
+		c.OpenTrackPitchMap, pv*100, headOutputState(c.OpenTrackPitchMap, pv)))
+}
+
+func headOutputState(dest string, axis float64) string {
+	if dest == "Off" || dest == "" {
+		return "off"
+	}
+	if axis == 0 {
+		return "neutral"
+	}
+	return "active"
+}
+
+func (a *appState) selectedComboOption(id int) string {
+	i := comboIndex(id)
+	if i >= 0 && i < len(a.comboOptions[id]) {
+		return a.comboOptions[id][i]
+	}
+	return ""
 }

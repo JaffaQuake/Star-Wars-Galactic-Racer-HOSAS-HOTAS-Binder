@@ -1,5 +1,5 @@
 $ErrorActionPreference = 'Stop'
-Write-Host "Galactic Racer HOSAS / HOTAS Bridge v2.2.3 official installer" -ForegroundColor Cyan
+Write-Host "Galactic Racer HOSAS / HOTAS Bridge v2.2.7 beta installer" -ForegroundColor Cyan
 
 function Get-LocalAppDataPath {
     $p = [Environment]::GetFolderPath('LocalApplicationData')
@@ -206,7 +206,7 @@ if (-not $driverReady) {
     }
     $driverScript = Join-Path $sourceDir 'Install-Driver.ps1'
     if (-not (Test-Path -LiteralPath $driverScript -PathType Leaf)) {
-        Write-Warning 'Install-Driver.ps1 is missing. Re-extract the complete v2.2.3 archive.'
+        Write-Warning 'Install-Driver.ps1 is missing. Re-extract the complete v2.2.7 beta archive.'
     } else {
         Write-Host 'Requesting administrator approval for ViGEmBus ONLY (the application itself stays unelevated)...' -ForegroundColor Cyan
         try {

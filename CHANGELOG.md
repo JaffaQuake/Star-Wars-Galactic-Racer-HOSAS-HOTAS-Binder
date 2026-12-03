@@ -1,3 +1,35 @@
+## v2.2.7 beta — Independent four-player controllers, contextual help, wheel centering
+
+- Select Player 1–4 to view and edit that player's devices, five profiles, mappings, curves, and other settings. Each numbered controller button independently starts/stops its virtual Xbox pad. Test Xbox A targets the selected player. Save settings saves all players.
+- Existing settings remain Player 1. Players 2–4 start with unassigned physical devices. Assign separate physical devices as appropriate; devices are not automatically exclusive. Windows assigns XInput slots; game player assignment depends on game support and existing controllers.
+- Hover help selects specific visible controls deterministically; generic tab help is restricted to tab headers. The v2.2.6 scrolling/rendering path remains unchanged.
+- Wheel Haptics offers Manufacturer/native centering or Application spring. Existing configurations retain application spring; new configurations default to native. Haptics remain opt-in. Native mode skips the application spring and leaves the driver autocenter property alone; exclusive DirectInput access may still interfere with manufacturer utilities. Trueforce requires Application spring mode in this beta.
+- One active player may own wheel haptics at a time. Keyboard output is Player 1 only; OpenTrack shares one UDP pose stream across enabled players, with separate mappings/recenter. Stop all controllers before refreshing physical devices.
+- Windows x64 cross-built; native Windows, game multiplayer and wheel hardware tests remain pending. See RELEASE_NOTES_v2.2.7-beta.txt and VALIDATION_v2.2.7-beta.txt.
+
+
+## v2.2.6 beta — Roll back v2.2.5 scrolling/rendering changes
+
+- Restored v2.2.4 Win32 rendering and scroll paths verbatim to address user-reported missing/partially clipped Mappings-tab controls and disappearing live input monitor elements in v2.2.5. This includes the old Mappings wheel-scroll layout method, full redraw behavior, child-visibility handling, combo dropdown closing, and no WS_CLIPCHILDREN window-style adjustment.
+- Retained 0–360 OpenTrack yaw/pitch threshold behavior and output activity readout introduced in v2.2.5. The previous scroll flicker may return; this release deliberately does not attempt to fix it.
+- Retained all v2.2.4 features and saved configurations (dual bindings, wheel haptics, profile cycling, Walking Mode and five racing modes). No device input/output mathematics changed.
+- Native Windows UI/hardware testing remains required.
+
+## v2.2.5 beta — Expanded OpenTrack thresholds and reduced UI flashing
+
+- OpenTrack yaw/pitch neutral thresholds now accept 0–360 processed OpenTrack angle units, including large values such as 100. Input values in the +/- threshold range produce no head-camera command. Above the threshold, camera-stick velocity ramps upward; settings <=30 retain the v2.2.4 curve endpoint of 45, and higher thresholds reach full stick by threshold+15. This is a camera *rate* command, not an absolute camera-angle command.
+- Removed forced full-window synchronous redraw on scroll. Mapping scrollbar and mouse wheel now move only controls belonging to the Mappings tab, with batched positioning; left-side inputs and other native tabs remain stationary. Window clips child areas during background painting. Tab-control visibility changes avoid redundant ShowWindow calls, and the mouse wheel only closes a combo dropdown if it is actually open. Native Windows visual and DPI testing still required.
+- OpenTrack tab displays the calculated yaw/pitch mapping strength and whether commands are neutral/active; read-only tracking labels skip identical updates. Tooltips distinguish OpenTrack's processed values from physical head degrees and explain recentering.
+- No changes to racing control calculations, wheel haptics forces, dual button logic, Walking Mode neutral band or saved config key names. Installer preserves user settings and profiles.
+- See RELEASE_NOTES_v2.2.5-beta.txt and VALIDATION_v2.2.5-beta.txt.
+
+## v2.2.4 beta — OpenTrack, dual Xbox mappings, opt-in wheel haptics
+
+- Added native OpenTrack tab with localhost UDP head tracking, configurable independent yaw/pitch thresholds, sensitivity, inversion, Camera X/Y and optional Vehicle Pitch mappings, live angles/status, physical and software recenter. Sources in OpenTrack include Tobii, phone UDP, webcam NeuralNet and compatible TrackIR bridges. Losing the stream neutralizes outputs.
+- Two physical Learn/Clear inputs per Xbox mapping. Input 2 is optional and persists within each of the five profiles; a dedicated Mappings-tab scrollbar and mouse-wheel navigation accommodate the expanded rows.
+- Integrated contributed wheel haptics with explicit opt-in, conservative defaults, restoration of DirectInput autocenter, audio capture gated by haptics enable, and nonblocking Trueforce shutdown request with best-effort I/O cancellation. Experimental Trueforce and wheel forces need real-device validation before an official release.
+- Old profiles and settings remain compatible; existing binding keys are retained. Installer preserves user settings. See RELEASE_NOTES_v2.2.4-beta.txt and VALIDATION_v2.2.4-beta.txt.
+
 ## v2.2.3 — Official Windows x64 Release / Rudder Pedals Layout Fix
 
 - Based directly on v2.2.2 beta. Fixed the Rudder Pedals Mode dropdown

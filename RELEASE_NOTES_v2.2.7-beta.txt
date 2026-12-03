@@ -1,0 +1,13 @@
+v2.2.7 BETA — FOUR PLAYER CONTROLLERS, HELP AND WHEEL CENTERING
+================================================================
+- Select Player 1–4 to view and edit that player's devices, five profiles, mappings, curves, and other settings. Each numbered controller button independently starts/stops its virtual Xbox pad. Test Xbox A targets the selected player. Save settings saves all players.
+- Existing settings remain Player 1. Players 2–4 start with unassigned physical devices. Assign separate physical devices as appropriate; devices are not automatically exclusive. Windows assigns XInput slots; game player assignment depends on game support and existing controllers.
+- Hover help selects specific visible controls deterministically; generic tab help is restricted to tab headers. The v2.2.6 scrolling/rendering path remains unchanged.
+- Wheel Haptics offers Manufacturer/native centering or Application spring. Existing configurations retain application spring; new configurations default to native. Haptics remain opt-in. Native mode skips the application spring and leaves the driver autocenter property alone; exclusive DirectInput access may still interfere with manufacturer utilities. Trueforce requires Application spring mode in this beta.
+- One active player may own wheel haptics at a time. Keyboard output is Player 1 only; OpenTrack shares one UDP pose stream across enabled players, with separate mappings/recenter. Stop all controllers before refreshing physical devices.
+- Windows x64 cross-built; native Windows, game multiplayer and wheel hardware tests remain pending. See RELEASE_NOTES_v2.2.7-beta.txt and VALIDATION_v2.2.7-beta.txt.
+
+INSTALLATION
+Extract the full ZIP, close any existing app instance, then run Install.cmd. The installer retains the existing local settings. Back up the LocalAppData GalacticRacerHOSAS folder before beta testing. Player 1 keeps the original configuration/profile filenames; Player 2–4 use separate hosas_playerN_config.json and hosas_playerN_profiles.json files.
+
+This beta is not hardware-certified. Use low forces, keep a physical wheel clear, and stop haptics immediately if forces behave unexpectedly. See validation report for native test checklist.

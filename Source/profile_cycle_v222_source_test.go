@@ -19,7 +19,7 @@ func TestProfileCycleSourceWiring(t *testing.T) {
 	for _, needle := range []string{
 		`idProfileIncludeFirst+i`, `idCycleLearn`, `idCycleClear`,
 		`a.startLearn("PROFILECYCLE"`, `a.updateCycleBinding(&r.Binding)`,
-		`case WM_APP_PROFILE:`, `app.profileCyclePending.Store(false)`,
+		`case WM_APP_PROFILE:`, `a.profileCyclePending.Store(false)`,
 		`cycleButtonWasPressed = cyclePressed`, `cycleBind, cycleBound, nextProfile := a.cycleSettings()`,
 		`ids = append(ids, cycleBind.DeviceID)`, `bindingsToSample = append(bindingsToSample, cycleBind)`,
 		`a.profileSwitchMu.RLock()`, `a.profileSwitchMu.RUnlock()`,
